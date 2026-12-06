@@ -102,7 +102,7 @@ def main() -> None:
     if open_browser:
         threading.Timer(1.0, lambda: webbrowser.open(url)).start()
 
-    from decision_poc.web_demo import serve  # noqa: PLC0415
+    from decision_poc.competition_presentation import serve  # noqa: PLC0415
 
     serve("127.0.0.1", port)
 
