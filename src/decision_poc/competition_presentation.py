@@ -192,8 +192,15 @@ _DISPLAY_COPY = {
          "接收工单 → 识别处置冲突 → 调整策略 → 复核推演 → 回放退水过程"),
         ("按事件发生顺序推进。每一步都会把地图动作和本机接口结果对齐。",
          "按事件时间线推进，地图同步呈现各阶段的推演结果。"),
+        ("chip:'冲突曝光'", "chip:'处置冲突'"),
+        ("② 冲突曝光 · 三处", "② 跨部门处置冲突 · 三处"),
     ),
     "workbench": (
+        ('data-agent="asset_qa">查询兴华路泵站的设计流量',
+         'data-agent="asset_qa" data-query="查询兴华路泵站的设计流量">查询示例泵站的设计流量'),
+        ("q.value=(btn.textContent||'').trim();",
+         "q.value=(btn.dataset.query||btn.textContent||'').trim();"),
+        ("原始 JSON（模型交卷内容）", "原始结构化响应（JSON）"),
         ("回答中的定位可跳转台账原文。平台原生对话界面需要登录后打开。",
          "处置结论附原文定位。使用 Nexent 原生对话需先登录。"),
         ("台账问答 · 结论可定位原文",
@@ -229,6 +236,7 @@ def _apply_view(text: str, view: str) -> str:
     for previous, revised in _DISPLAY_COPY.get(view, ()):
         text = text.replace(previous, revised, 1)
     if view == "portal":
+        text = text.replace("与 Nexent 平台连通 · 配置同步于", "Nexent 配置快照 · 采集于").replace(" 在线", " 已识别")
         start = text.find("<header>")
         end = text.find("</header>", start)
         if start >= 0 and end >= 0:
