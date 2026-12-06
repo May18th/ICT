@@ -15,20 +15,20 @@ _VIEWS = {
 _HERO = r"""<section class="case-lead" aria-label="演示入口">
   <div class="case-copy">
     <p class="case-index">循光筑境团队 <span>华为 ICT · 赛题 3</span></p>
-    <h1>兴华路积水，<br>谁先处置？</h1>
-    <p class="case-summary">城市内涝跨部门决策。沿着一张模拟工单，看处置建议怎么排、用了哪些台账、事后怎么复核。</p>
-    <div class="case-actions"><a class="case-primary" href="/show">开始一键演示 <span aria-hidden="true">→</span></a><a href="/workbench">去证据工作台 <span aria-hidden="true">↗</span></a></div>
-    <p class="case-scope">成都真实路网作底图；路名和设施编号为场景代号。页面展示模拟推演，不是实时现场数据。</p>
+    <h1>城市内涝<br>应急决策工作台</h1>
+    <p class="case-summary">面向城市内涝的跨部门处置推演。支持研判处置优先级、核验台账依据，并记录人工复核意见。</p>
+    <div class="case-actions"><a class="case-primary" href="/show">启动场景演示 <span aria-hidden="true">→</span></a><a href="/workbench">进入证据工作台 <span aria-hidden="true">↗</span></a></div>
+    <p class="case-scope">底图采用真实路网；工单、设施与处置结果用于模拟演练，不作为实时监测或调度依据。</p>
   </div>
-  <aside class="case-sheet" aria-label="兴华路模拟工单导览">
-    <div class="case-sheet-top"><span>演示工单</span><span>场景 · 兴华路片区</span></div>
-    <h2>从推演到人工复核</h2>
+  <aside class="case-sheet" aria-label="模拟处置流程">
+    <div class="case-sheet-top"><span>操作流程</span><span>模拟场景</span></div>
+    <h2>处置推演与人工复核</h2>
     <ol>
-      <li><a href="/map2d"><span>01</span><b>看态势回放</b><small>积水、封路与调泵</small><i aria-hidden="true">↗</i></a></li>
-      <li><a href="/workbench"><span>02</span><b>核对处置依据</b><small>从结论跳到台账原文</small><i aria-hidden="true">↗</i></a></li>
-      <li><a href="/review"><span>03</span><b>打开人工评审</b><small>查看评分和修正入口</small><i aria-hidden="true">↗</i></a></li>
+      <li><a href="/map2d"><span>01</span><b>查看态势回放</b><small>积水变化、交通管制与泵站调度</small><i aria-hidden="true">↗</i></a></li>
+      <li><a href="/workbench"><span>02</span><b>核验处置依据</b><small>定位台账原文及版本</small><i aria-hidden="true">↗</i></a></li>
+      <li><a href="/review"><span>03</span><b>进入方案评审</b><small>记录评分及修正意见</small><i aria-hidden="true">↗</i></a></li>
     </ol>
-    <div class="case-sheet-foot"><a href="/data">数据来源</a><a href="/limits">能力边界</a><a href="/evolution">策略进化</a><a href="/feedback">结果反馈</a><a href="/status">自检</a></div>
+    <div class="case-sheet-foot"><a href="/data">数据来源</a><a href="/limits">能力边界</a><a href="/evolution">策略进化</a><a href="/feedback">处置反馈</a><a href="/status">自检</a></div>
   </aside>
 </section>"""
 _STYLE = r"""/* Local competition portal: clear routes, one action and quiet data surfaces. */
@@ -184,7 +184,50 @@ html[data-ict-view="evolution"] .outcome-list{color:#eef9ef}
 }
 """
 
+_DISPLAY_COPY = {
+    "show": (
+        ("<h1>一键演示</h1>",
+         "<h1>内涝处置场景演示</h1>"),
+        ("收到工单 → 冲突曝光 → 策略进化 → 重新推演 → 大屏退水",
+         "接收工单 → 识别处置冲突 → 调整策略 → 复核推演 → 回放退水过程"),
+        ("按事件发生顺序推进。每一步都会把地图动作和本机接口结果对齐。",
+         "按事件时间线推进，地图同步呈现各阶段的推演结果。"),
+    ),
+    "workbench": (
+        ("回答中的定位可跳转台账原文。平台原生对话界面需要登录后打开。",
+         "处置结论附原文定位。使用 Nexent 原生对话需先登录。"),
+        ("台账问答 · 结论可定位原文",
+         "台账查询 · 原文核验"),
+    ),
+    "data": (
+        ("三类数据分别标注来源、许可与生成方式。",
+         "按数据类别列明来源、许可与生成方式。"),
+    ),
+    "limits": (
+        ("同题对照只改变工具是否可用，其余条件相同。会话编号可在 Nexent 平台回查。",
+         "对照组仅改变工具可用性，其余评测条件保持一致。可在 Nexent 按会话编号核验。"),
+    ),
+    "evolution": (
+        ("决策进化：从反馈到可回滚策略",
+         "处置策略评估与版本管理"),
+        ("每次调整的内容、采纳依据，以及能否被后续推演复用。",
+         "查看策略变更、采纳依据、复用评估与回滚记录。"),
+    ),
+    "feedback": (
+        ("<h1>反馈注入 · <span>处置结果回写与策略调整</span></h1>",
+         "<h1>处置反馈 · <span>结果记录与策略评估</span></h1>"),
+        ("填入一次内涝处置结果，系统按评测集评估并写入运行期记录。专家意见以角色扮演方式给出；偏差超过阈值时，候选作废。",
+         "填写模拟处置结果后，系统按评测集验证候选策略并保存记录。专家意见为模拟输入；候选策略超出允许偏差时不予采纳。"),
+    ),
+    "review": (
+        ("<h1>方案评审 · <span>人工评分与修正建议</span></h1>",
+         "<h1>方案评审 · <span>评分与修订意见</span></h1>"),
+    ),
+}
+
 def _apply_view(text: str, view: str) -> str:
+    for previous, revised in _DISPLAY_COPY.get(view, ()):
+        text = text.replace(previous, revised, 1)
     if view == "portal":
         start = text.find("<header>")
         end = text.find("</header>", start)
