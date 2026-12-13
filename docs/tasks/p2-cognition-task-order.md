@@ -1,8 +1,8 @@
 # P2 任务单：数据资产认知加工层
 
 - 阶段：P2（前置 P0 接口固定 ✅、P1 数据集 ✅）
-- 下发：Codex → CodeArts
-- 依据：`docs/ICT-赛题3-城市内涝事件推演-WorkBuddy任务单.md` §6 P2、`docs/p0-interface-freeze.md`、`docs/urban-scenario-ground-truth.md`
+- 下发：设计评审后进入 CodeArts
+- 依据：`docs/赛题3-城市内涝事件推演-任务单.md` §6 P2、`docs/p0-interface-freeze.md`、`docs/urban-scenario-ground-truth.md`
 - 状态：**待用户确认后下发**
 
 ## 0 现状事实（决定任务边界，不可跳过）

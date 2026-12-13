@@ -8,7 +8,7 @@
 
 **Tech Stack:** Python 3.12, Pydantic 2.14.1, LangGraph 1.2.17, pytest 9.1.1; no new dependencies.
 
-**Spec:** `docs/superpowers/specs/2026-10-26-knowledge-governance-rag-design.md`
+**Spec:** `docs/design-specs/specs/2026-10-26-knowledge-governance-rag-design.md`
 
 ## Global Constraints
 

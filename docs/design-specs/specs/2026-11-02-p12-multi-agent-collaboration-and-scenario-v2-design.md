@@ -6,8 +6,8 @@
 - 上游输入（用户本轮明确决策）：
   1. **需要多个智能体**（不是"单 Agent + 角色化文案"）；
   2. **地下通道倒灌、排水泵站负荷升高两项都按新定义重算**，接受既有对外数字漂移。
-- 上游依据：`docs/ICT-创新赛-赛题3-方案与实施计划.md`、`docs/superpowers/specs/2026-10-29-urban-twin-trilogy-design.md`、
-  `docs/superpowers/specs/2026-11-02-p11-ablation-and-anchoring-design.md`、`docs/urban-scenario-ground-truth.md`、
+- 上游依据：`docs/ICT-创新赛-赛题3-方案与实施计划.md`、`docs/design-specs/specs/2026-10-29-urban-twin-trilogy-design.md`、
+  `docs/design-specs/specs/2026-11-02-p11-ablation-and-anchoring-design.md`、`docs/urban-scenario-ground-truth.md`、
   `docs/innovation-and-evidence.md`、`blender-ue-scene/docs/semantic-binding.md`
 
 ## 0 一句话
@@ -319,7 +319,7 @@ class QuantResult(StrictModel):
 **重算合并要求**：§6.2 的 `inflow` 由本层计算，所以定量层必须与 §7 的数字重算**合并成一次**，
 不得分两批漂移。
 
-## 7 对外数字重算（严格执行 AGENTS.md 单一 owner）
+## 7 对外数字重算（严格执行 工程约定 单一 owner）
 
 本轮**接受数字漂移**，但必须一次改全、留变更记录：
 
@@ -387,7 +387,7 @@ P11 五档（Rules → DT → 单 Agent → **多 Agent** → 全量）中的第
 - 回传：新推演树样例 JSON + 顺序约束用例。
 
 ### T3 对外数字重算与固定
-- 范围：§7 全表，按 AGENTS.md 单一 owner 流程一次改全；新增 changelog。
+- 范围：§7 全表，按 工程约定 单一 owner 流程一次改全；新增 changelog。
 - 测试：`evidence_check` 全绿（新口径）；`pytest -q` 全绿；`git status` 干净。
 - 禁止改动：不为过检放宽期望值。
 - 回传：新校验值 + 五处同步清单 + changelog。

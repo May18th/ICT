@@ -1038,10 +1038,10 @@ body::before{content:'';position:fixed;left:0;right:0;top:0;height:2px;z-index:9
 <body>
 <div id=map-tip></div>
 <header>
-  <h1>城市内涝可进化决策智能体</h1>
-  <span class=scope>语义孪生层 · 情景推演，非实时物联</span>
-  <a href="/show" style="color:var(--blue);text-decoration:none;font-size:11.5px;white-space:nowrap">← 回主演示</a>
-  <button id=srcbtn title="数据来源、覆盖范围与证据边界">数据来源与边界</button>
+  <h1>城市内涝 · 模拟态势回放</h1>
+  <span class=scope>模拟推演 · 不接入实时监测</span>
+  <a href="/show" style="color:var(--blue);text-decoration:none;font-size:11.5px;white-space:nowrap">← 回模拟流程</a>
+  <button id=srcbtn title="查看数据来源、覆盖范围与适用限制">数据来源与边界</button>
 </header>
 <div id=statusbar>
   <span class=sb><i class=dot id=sb-dot></i><span id=sb-state aria-live=polite>推演中</span></span>
@@ -2418,7 +2418,7 @@ function buildWorkOrderLayer(){
     }
     g.appendChild(c);
     const tt = svgNS('title');
-    tt.textContent = `${w.id} · ${woTypeName(w.type)}（${w.severity==='high'?'高':'中'}）${closed?'·已关闭':''}：${humanDistrict(w.desc)}`;
+    tt.textContent = `${woTypeName(w.type)}（${w.severity==='high'?'高风险':'中风险'}）${closed?' · 已结束':''}：${humanDistrict(w.desc)}`;
     c.appendChild(tt);
   });
   svg.appendChild(g);
@@ -3871,9 +3871,8 @@ renderDecision();
   function facHtml(f){
     const rows = [];
     rows.push(tr('状态', `<i class=fp-dot style="background:${stateColor(f)}"></i><b>${facState(f)}</b>`));
-    rows.push(tr('编号', esc(f.id)));
-    if(f.road_name) rows.push(tr('所在路段', `${esc(f.road_name)}${f.district?' · '+esc(f.district):''}`));
-    if(f.zone) rows.push(tr('排水片区', esc(f.zone)));
+    if(f.road_name) rows.push(tr('所在路段', esc(f.road_name)));
+    if(f.district && DN[f.district]) rows.push(tr('模拟片区', esc(DN[f.district])));
     if(f.cap) rows.push(tr('抽排能力', `${esc(f.cap)} m³/h`));
     if(f.pump_units) rows.push(tr('机组', `${esc(f.pump_units)} 台${Number(f.failed_units)?' · 故障 '+esc(f.failed_units)+' 台':''}`));
     if(f.backup_power) rows.push(tr('备用电源', f.backup_power==='yes' ? '有' : '<span class=fp-warn>无</span>'));
@@ -3885,7 +3884,7 @@ renderDecision();
     // 关联工单按 facility_id 取，和地图上那圈编号是同一批记录
     const orders = (D.work_orders||[]).filter(w=>w.facility_id === f.id);
     const ordersHtml = orders.length
-      ? orders.map(w=>`<div class=fp-item><b>${esc(w.id)}</b> · ${esc(woTypeName(w.type))} · ${w.severity==='high'?'高':'中'} · ${w.status==='closed'?'已关闭':'处理中'}<div class=fp-k>${esc(humanDistrict(w.desc)||'')}${w.reporter_org&&deptName[w.reporter_org]?'（报自 '+esc(deptName[w.reporter_org])+'）':''}</div></div>`).join('')
+      ? orders.map(w=>`<div class=fp-item><b>${esc(woTypeName(w.type))}</b> · ${w.severity==='high'?'高风险':'中风险'} · ${w.status==='closed'?'已结束':'处理中'}<div class=fp-k>${esc(humanDistrict(w.desc)||'')}${w.reporter_org&&deptName[w.reporter_org]?'（报自 '+esc(deptName[w.reporter_org])+'）':''}</div><details><summary>查看原始工单编号</summary><code>${esc(w.id)}</code></details></div>`).join('')
       : '<div class=fp-item>设施台账名下暂无关联工单。</div>';
 
     return `<div class=fp-head>
@@ -3897,15 +3896,16 @@ renderDecision();
       ${hintHtml(f.hint)}
       <div class=fp-sec><h4>协同部门 · 按职责台账范围匹配（管网 / 片区 / 道路等级）</h4>${deptList(f.related,'职责台账里没有覆盖本片区的部门记录。')}</div>
       <div class=fp-sec><h4>关联工单 · ${orders.length} 条</h4>${ordersHtml}</div>
-      ${f.note?`<div class=fp-sec><h4>台账备注</h4><div class=fp-item>${esc(f.note)}</div></div>`:''}
+      ${f.note?`<div class=fp-sec><h4>台账备注</h4><div class=fp-item>${esc(humanDistrict(f.note))}</div></div>`:''}
+      <details class=fp-sec><summary>查看设施及片区编号</summary><code>设施：${esc(f.id)}；片区：${esc(f.district||'未记录')}；排水分区：${esc(f.zone||'未记录')}</code></details>
       <div class=fp-foot>来源：设施台账 / 部门职责 / 工单记录 · <a href="/data">逐项核对数据来源</a> · <a href="/limits">能力边界与误差</a></div>
     </div>`;
   }
 
   function upHtml(u){
     const rows = [];
-    rows.push(tr('编号', esc(u.id)));
-    if(u.road_name) rows.push(tr('所在路段', `${esc(u.road_name)}${u.district?' · '+esc(u.district):''}`));
+    if(u.road_name) rows.push(tr('所在路段', esc(u.road_name)));
+    if(u.district && DN[u.district]) rows.push(tr('模拟片区', esc(DN[u.district])));
     if(u.lowest_z) rows.push(tr('最低点标高', `${esc(u.lowest_z)} m`));
     if(u.close_threshold_m) rows.push(tr('封控阈值', `<b>${esc(u.close_threshold_m)} m</b>`));
     if(u.has_pump_room) rows.push(tr('泵房', u.has_pump_room==='no' ? '<span class=fp-warn>无</span>' : '有'));
@@ -3917,7 +3917,8 @@ renderDecision();
       <table>${rows.join('')}</table>
       ${hintHtml(u.hint)}
       <div class=fp-sec><h4>执行部门 · 按职责台账范围匹配（管网 / 片区 / 道路等级）</h4>${deptList(u.related,'职责台账里没有覆盖本路段的部门记录。')}</div>
-      ${u.note?`<div class=fp-sec><h4>台账备注</h4><div class=fp-item>${esc(u.note)}</div></div>`:''}
+      ${u.note?`<div class=fp-sec><h4>台账备注</h4><div class=fp-item>${esc(humanDistrict(u.note))}</div></div>`:''}
+      <details class=fp-sec><summary>查看设施及片区编号</summary><code>设施：${esc(u.id)}；片区：${esc(u.district||'未记录')}</code></details>
       <div class=fp-foot>来源：设施台账 / 部门职责 · <a href="/data">逐项核对数据来源</a> · <a href="/limits">能力边界与误差</a></div>
     </div>`;
   }

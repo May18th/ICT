@@ -381,26 +381,26 @@ code{background:#eef4f1;color:#35605c;padding:2px 6px;border-radius:5px;font-siz
 def build_evolution_html(flow_nav: str = "") -> str:
     html = """<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>决策进化对比</title>""" + EVOLUTION_STYLE + """
 <main class=evolution-page>
-<header class=evolution-hero><div class=evolution-hero-copy><div class=evolution-eyebrow>POLICY EVOLUTION · 版本与调整记录</div><h1>决策进化：从反馈到可回滚策略</h1><div class=sub>每次调整的内容、采纳依据，以及能否被后续推演复用。</div></div><a class=back href='/show'>← 返回推演面板</a></header>
+<header class=evolution-hero><div class=evolution-hero-copy><div class=evolution-eyebrow>离线评测 · 处置策略</div><h1>策略对比与版本记录</h1><div class=sub>先看调整有没有改善结果，再核对采纳依据、适用范围与回滚记录。</div></div><a class=back href='/show'>← 返回推演面板</a></header>
 __FLOW_NAV__
 <div class="grid evolution-metrics" id=metrics><div class=metric><span>正在读取进化结果…</span></div></div>
 <div class=evolution-grid>
-<section class="card evolution-card outcome-card"><h2>本轮结果</h2><div class=outcome-result>资源分配与人工建议一致</div><div class=outcome-list><span>与人工建议差异 0</span><span>新场景未退化</span><span>该策略已记录版本，可回滚</span></div></section>
-<section class="card evolution-card versus-card"><h2>V1 与 V2：关键指标对照</h2><div id=versus>__CONTRAST__</div></section>
-<section class="card evolution-card flow-card"><h2>策略调整的四个环节</h2><div class=story-flow><div class=story-step><strong>1 · 原来的方案</strong><span>先按初始规则分配资源。</span></div><div class=story-step><strong>2 · 收到建议</strong><span>人工指出重点片区需要更多资源。</span></div><div class=story-step><strong>3 · 调整方案</strong><span>把资源从低优先区域转到重点区域。</span></div><div class=story-step><strong>4 · 下次复用</strong><span>相似事件可直接沿用已验证策略。</span></div></div></section>
-<section class="card evolution-card memory-card"><h2>第二会话：复用已验证经验</h2><div id=memory></div></section>
-<section class="card evolution-card review-panel"><h2>人工协同反馈：本次调整的采纳依据</h2><div id=review></div></section>
-<section class="card evolution-card allocation-card"><h2>场景事件：资源分配变化 · WO-20261029-007</h2><div id=realEvent></div><p class=dim>演示台账中的场景事件，不代表真实处置记录。</p></section>
+<section class="card evolution-card outcome-card"><h2>离线评测结论</h2><div class=outcome-result>调整后的资源分配与本组人工建议一致</div><div class=outcome-list><span>此组样本与人工建议差异为 0</span><span>独立评测样本未见退化</span><span>保留原版本，可按记录回滚</span></div></section>
+<section class="card evolution-card versus-card"><h2>调整前后：关键指标对照</h2><div id=versus>__CONTRAST__</div></section>
+<section class="card evolution-card flow-card"><h2>策略调整的四个环节</h2><div class=story-flow><div class=story-step><strong>1 · 原来的方案</strong><span>先按初始规则分配资源。</span></div><div class=story-step><strong>2 · 收到建议</strong><span>人工指出重点片区需要更多资源。</span></div><div class=story-step><strong>3 · 调整方案</strong><span>把资源从低优先区域转到重点区域。</span></div><div class=story-step><strong>4 · 下次复用</strong><span>相似事件可参考已验证策略；条件不同需要重新核验。</span></div></div></section>
+<section class="card evolution-card memory-card"><h2>第二次推演：检查策略能否复用</h2><div id=memory></div></section>
+<section class="card evolution-card review-panel"><h2>人工意见如何影响策略选择</h2><div id=review></div></section>
+<details class="card evolution-card allocation-card"><summary>查看模拟样本的资源分配结果</summary><div id=realEvent></div><p class=dim>来自演示台账，不代表实际调度或审批。</p></details>
 <details class=secondary-details><summary>更多审计信息 <span>评分、版本与边界说明</span></summary><div class=details-body>
 <section class="card evolution-card comparison-card"><h2>第一会话：策略调整前后</h2><table id=firstTable></table></section>
-<section class="card evolution-card feedback-card"><h2>评审评分：收集意见并触发校验</h2>
+<section class="card evolution-card feedback-card"><h2>评审意见与策略校验</h2>
 <div id=reviewReal class=rvstat>加载中…</div>
 <form class=rv id=rvForm>
   <input id=rvId placeholder='你的名字或编号（必填）' required>
   <input id=rvRole placeholder='身份，如 环境专业教师 / 市政从业者'>
   <select id=rvPhase><option value=before>进化前方案</option><option value=after>进化后方案</option></select>
   <input id=rvScores placeholder='四维评分 1-5，如 4,3,5,4（准确/时效/安全/可解释）' required>
-  <input id=rvSuggest class=wide placeholder='可选：建议分配，如 A-03=5,B-01=1 —— 填了才会转成评审用例进策略校验'>
+  <input id=rvSuggest class=wide placeholder='可选：建议分配，按片区编号=台数填写；多个片区用逗号分隔'>
   <input id=rvComment class=wide placeholder='意见（可选）'>
   <button type=submit>提交评分</button>
 </form>
@@ -409,7 +409,7 @@ __FLOW_NAV__
 <p class=dim>口径：评分只做汇总（样本/均分/前后差值），<b>不参与校验</b>；只有给出"建议分配"的提交才会转成评审用例，成为候选策略的硬约束。评审评分是个人意见，不代表真实部门批复，也不构成正式审批。</p>
 </section>
 <section class="card evolution-card history-panel"><h2>策略版本：可审计、可回滚</h2><table id=releases></table></section>
-<section class="card evolution-card platform-card"><h2>平台运行版本：策略所在的 Agent</h2><div id=platformVersions></div></section>
+<section class="card evolution-card platform-card"><h2>Nexent 中对应的智能体版本</h2><div id=platformVersions></div></section>
 <section class="card evolution-card ledger-card"><h2>知识库台账：平台侧是否已同步</h2><div id=ledgerSync></div></section>
 <div class="bound evolution-footer" id=boundaries></div></div></details>
 </div>
@@ -418,6 +418,7 @@ __FLOW_NAV__
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const f4=v=>(typeof v==='number'?v.toFixed(4):esc(v));
 const label=x=>'<span class=pill>'+esc(x)+'</span>';
+const tracing=(heading, content)=>'<details><summary>'+esc(heading)+'</summary><code>'+esc(content)+'</code></details>';
 function row(name,a,b,c,d){return '<tr><td>'+esc(name)+'</td><td>'+f4(a)+'</td><td class=ok>'+f4(b)+'</td><td>'+f4(c)+'</td><td class=ok>'+f4(d)+'</td></tr>'}
 function bar(pct,cls){return '<div class=bar><i class="'+(cls||'')+'" style="width:'+Math.max(2,Math.min(100,pct))+'%"></i></div>'}
 async function main(){
@@ -438,14 +439,14 @@ async function main(){
     '<tr><td>最终策略标签</td><td colspan=4>'+label(first.final_label)+' 轮次 '+first.rounds.length+'（采纳 '+first.rounds.filter(x=>x.action==='promoted').length+' / 拒绝 '+first.rounds.filter(x=>x.action==='rejected').length+'）</td></tr>';
   const w=second.warm_start;
   memory.innerHTML=w?
-    '<p class=story-lead>后续相似事件可直接复用该策略 '+label(w.label)+'。</p>'+
-    '<p>相似度 <b>'+f4(w.similarity)+'</b>，记录编号 '+label(w.entry_id)+'，用于审计和回滚。</p>'
+    '<p class=story-lead>相似条件下可以参考这一版策略；条件不同，应重新验证。</p>'+
+    '<p>两次评测输入的相似度：<b>'+f4(w.similarity)+'</b>（越接近 1 越相似）。</p>'+tracing('查看策略版本与记录编号',w.label+' · '+w.entry_id)
     :'<p class=warn>未命中记忆</p>';
   review.innerHTML=review?
     '<p class=story-lead>人工建议：把资源优先给更需要的片区。</p>'+
     '<p>'+esc(review.reason)+'</p>'+
     '<p>采纳后，方案偏差从 <b>'+f4(review.deviation_before)+'</b> 降到 <b class=ok>'+f4(review.deviation_after)+'</b>。</p>'+
-    '<p class=dim>这条建议来自 '+esc(review.reviewer_role)+'，记录编号 '+label(review.review_id)+'。</p>'
+    '<p class=dim>建议来源：'+esc(review.reviewer_role||'人工评审')+'。</p>'+tracing('查看评审记录编号',review.review_id)
     :'<p class=dim>本次无人工评审</p>';
   releases.innerHTML='<tr><th>策略标签</th><th>版本</th><th>父标签</th><th>触发反馈</th><th>触发评审</th><th>参数变更</th><th>预期改善</th></tr>'+
     (first.releases.length?first.releases.map(r=>'<tr><td>'+label(r.label)+'</td><td>'+esc(r.version_id)+'</td><td>'+esc(r.parent_label)+'</td><td>'+esc(r.trigger_feedback_id)+'</td><td>'+esc((r.trigger_review_ids||[]).join('，')||'-')+'</td><td><code>'+esc(JSON.stringify(r.params_delta))+'</code></td><td class=ok>'+f4(r.expected_improvement)+'</td></tr>').join(''):'<tr><td colspan=7 class=dim>本轮无采纳</td></tr>');
@@ -454,10 +455,11 @@ async function main(){
     const gain=names.find(n=>(real.evolved.allocation_by_district[n]??0)>(real.baseline.allocation_by_district[n]??0));
     const release=names.find(n=>(real.evolved.allocation_by_district[n]??0)<(real.baseline.allocation_by_district[n]??0));
     const moved=gain&&release?Math.abs((real.evolved.allocation_by_district[gain]??0)-(real.baseline.allocation_by_district[gain]??0)):0;
-    realEvent.innerHTML='<p class=story-lead>把 <b>'+moved+' 台</b> 资源从 '+label(release||'其他片区')+' 调到 '+label(gain||'重点片区')+'。</p>'+
-      '<p class=dim>需要额外上报增援：'+esc(real.evolved.escalation.join('；')||'无')+'</p>';
+    realEvent.innerHTML=(moved?'<p class=story-lead>调整后向优先保障片区多分配了 <b>'+moved+' 台</b> 移动泵。</p>':'<p class=story-lead>这个模拟样本未显示可核对的跨片区转移量。</p>')+
+      (release&&gain?tracing('查看模拟片区编号','调出：'+release+'；调入：'+gain):'')+
+      ((real.evolved.escalation||[]).length?'<p class=dim>仍有事项需要上报增援。</p>'+tracing('查看增援记录',real.evolved.escalation.join('；')):'<p class=dim>未记录额外增援。</p>');
   } else { realEvent.innerHTML='<p class=warn>场景事件未跑通</p>'; }
-  boundaries.innerHTML='表述边界：'+p.boundaries.map(esc).join(' · ')+'。反馈校验值 <code>'+esc((p.case_digest||'').slice(0,16))+'</code>';
+  boundaries.innerHTML='表述边界：'+p.boundaries.map(esc).join(' · ')+'。'+tracing('查看反馈数据校验值',p.case_digest||'未提供');
   loadReviews();
   loadGate();
 }
@@ -474,7 +476,7 @@ async function loadGate(){
   try{
     const g=await (await fetch('/api/evolution/gate?limit=3')).json();
     const l=g.latest;
-    if(!l){gateLatest.innerHTML='<p class=dim>还没有校验记录：提交一条「进化后」评分即可触发。</p>';return;}
+    if(!l){gateLatest.innerHTML='<p class=dim>还没有校验记录。评分只记录意见；填写建议分配后，系统才有修订方案可校验。</p>';return;}
     const tr=Array.isArray(l.train_deviation)?l.train_deviation:[null,null];
     const ho=Array.isArray(l.holdout_deviation)?l.holdout_deviation:[null,null];
     gateLatest.innerHTML='<p>最近校验：最终标签 <b>'+esc(l.final_label)+'</b>，轮次 '+esc(l.rounds)+'（采纳 <b class=ok>'+esc(l.accepted)+'</b> / 拒绝 <b class=warn>'+esc(l.rejected)+'</b>）；训练 '+esc(f4(tr[0]))+' → <b class=ok>'+esc(f4(tr[1]))+'</b>，留出 '+esc(f4(ho[0]))+' → <b class=ok>'+esc(f4(ho[1]))+'</b></p>'+
@@ -515,11 +517,11 @@ async function loadPlatform(){
     const d=await (await fetch('/api/platform/versions')).json();
     if(!d.available){box.innerHTML='<p class=dim>'+esc(d.hint||'暂无平台版本记录')+'</p>';return;}
     const lp=d.local_policy||{};
-    let h='<p class=dim>本地生产策略 <b>'+esc(lp.production_label||'—')+'</b>；反馈流水 '+
+    let h='<p class=dim>评测记录中的本地策略 <b>'+esc(lp.production_label||'—')+'</b>；反馈流水 '+
       esc(lp.feedback_runs==null?0:lp.feedback_runs)+' 条，其中触发演化 '+
       esc(lp.triggered_runs==null?0:lp.triggered_runs)+' 条；取数 '+esc(d.source||'—')+
       '；记录时间 '+esc(d.generated_at||'')+'</p>'+
-      '<table><tr><th>Agent</th><th>当前版本</th><th>版本名</th><th>模型</th><th>状态</th></tr>';
+      '<table><tr><th>智能体</th><th>当前版本</th><th>版本名称</th><th>对话模型</th><th>状态</th></tr>';
     for(const a of (d.platform_agents||[])){
       const avail=(a.available==null?a.enabled:a.available);
       h+='<tr><td>'+esc(a.name)+'</td><td>'+(a.current_version==null?'—':'v'+esc(a.current_version))+'</td>'+

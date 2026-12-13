@@ -49,7 +49,7 @@ uv run --locked python scripts/reproduce.py --list     # 只看会跑哪些步�
 ```powershell
 $env:PYTHONPATH = "src"
 uv run --locked python -m decision_poc.evidence_check
-# 期望末行：对外数字自检：108/108 项一致（期望的校验值 f11953d1e140a284）
+# 期望末行：对外数字自检：108/108 项一致（期望的校验值 9bc727220c3240e4）
 ```
 
 期望值固定在 `samples/eval/evidence_expectations.json`；改数字必须改期望文件并同步 README/报告/对外说明，
@@ -348,7 +348,7 @@ uv run --locked python -m decision_poc.policy_evolution --report docs/reports/p9
 与 `samples/eval/decision_reviews.json` 的**人工评审结论**，不是真实市政数据回流；报告口径统一写作
 「受控评测环境下的反馈信号」。分层记忆的**进化循环**是离线同构实现，没有在平台上跑过；平台侧验证的是记忆本身——agent 层短期记忆（写入、召回、上下文注入、跨用户隔离）与 tenant/user 两层长期记忆（`reports/nexent-memory-walkthrough.md` §七、§八），两件事别混。
 策略本身可由 Nexent 通过 MCP 工具 `allocation_plan` 调用（`policy` 参数可传进化后的版本），
-见 [P9 设计规格](superpowers/specs/2026-10-30-p9-decision-evolution-design.md) 与
+见 [P9 设计规格](design-specs/specs/2026-10-30-p9-decision-evolution-design.md) 与
 [P9 报告](reports/p9-policy-evolution-report.md)。
 
 ## 评测（P8）
@@ -485,10 +485,10 @@ uv run --locked python -m decision_poc.scene_export --out samples/assets/urban/s
 
 [平台复测命令与结果判读](nexent-live-checks.md)涵盖四单推演、台账追问、场景资源和离线测试前置步骤。
 
-当前基线：`uv run --locked pytest -q` 共 **995 项收集 / 981 通过 / 14 项按设计跳过（0 失败）**。
+当前基线：`uv run --locked pytest -q` 共 **1006 项收集 / 992 通过 / 14 项按设计跳过（0 失败）**。
 口径是**收集数**：跳过项全部是设计内——1 项需可选依赖 `openai`、1 项因未构建 `dist/map2d`、
-2 项因 Blender 工具链停用、10 项因 Unreal 工程不入库，详见 `AGENTS.md`「测试口径」一节。
-**不要说"995 项全部通过"**；
+2 项因 Blender 工具链停用、10 项因 Unreal 工程不入库，详见 `工程约定`「测试口径」一节。
+**不要说"1006 项全部通过"**；
 `python -m decision_poc.evidence_check` 108/108 项一致；
 城市内涝主链路 Nexent 平台历史校验 8/8，当前平台快照与历史时点见 `docs/reports/nexent-evidence-index.md`；
 同时要求锁文件、Python 编译和依赖一致性检查通过。
@@ -527,7 +527,7 @@ agent_poc/
 - [P8 评测报告](reports/p8-evaluation-report.md)（由评测命令生成，勿手改）
 - [P9 策略演进报告](reports/p9-policy-evolution-report.md)（由进化命令生成，勿手改）
 - [对外数字自检报告](reports/evidence-check-report.md)（由自检命令生成，勿手改）
-- [P9 决策演进设计](superpowers/specs/2026-10-30-p9-decision-evolution-design.md)
+- [P9 决策演进设计](design-specs/specs/2026-10-30-p9-decision-evolution-design.md)
 - [本体半自动构建方案](ontology-bootstrap.md)
-- [通用演进设计](superpowers/specs/2026-10-26-generic-evolution-kernel-design.md)
-- [实施计划](superpowers/plans/2026-10-26-generic-evolution-kernel.md)
+- [通用演进设计](design-specs/specs/2026-10-26-generic-evolution-kernel-design.md)
+- [实施计划](design-specs/plans/2026-10-26-generic-evolution-kernel.md)

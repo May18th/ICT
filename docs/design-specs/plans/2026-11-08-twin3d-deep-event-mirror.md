@@ -8,7 +8,7 @@
 
 **Tech Stack:** Python 3.12、内嵌 HTML/JavaScript、Three.js、现有 `/api/scheduler` 数据。
 
-**Spec:** `docs/superpowers/specs/2026-11-08-twin3d-deep-event-mirror-design.md`
+**Spec:** `docs/design-specs/specs/2026-11-08-twin3d-deep-event-mirror-design.md`
 
 ## Global Constraints
 - 本轮不新增外部依赖和生产系统接入；生产接入属于最终拓展方向。

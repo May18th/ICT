@@ -62,13 +62,16 @@ TURNS = [
     },
 ]
 
+MAX_ANSWER_CHARS = 300
 SOURCE_PATTERN = re.compile(r"出处[：:]\s*[^）)\n]{0,100}\.(?:csv|md)\s*[·#，,：: ]+\s*[\w\u4e00-\u9fff]")
 RAW_OUTPUT = re.compile(r"</?code\b|final_answer\s*\(|knowledge_base_search\s*\(|^\s*[\x60]{3}|^\s*[\[{]", re.I)
 
 
 def check_presentation(answer: str) -> tuple[bool, bool]:
     """有文件名和定位信息，且不暴露运行代码或检索对象。"""
-    return bool(SOURCE_PATTERN.search(answer)), not RAW_OUTPUT.search(answer)
+    # 原样计入引用角标，避免删除出处或截断正文后误报达标。
+    clean = len(answer) <= MAX_ANSWER_CHARS and not RAW_OUTPUT.search(answer)
+    return bool(SOURCE_PATTERN.search(answer)), clean
 
 
 def cites_expected_row(answer: str, source: tuple[str, str]) -> bool:
@@ -106,6 +109,7 @@ def run_turns(*, base: str, key: str, agent: str) -> dict:
             history.append({
                 "conversation_id": result.get("conversation_id"), "answer": answer.strip(),
                 "has_source": has_source, "clean_output": clean_output,
+                "answer_chars": len(answer), "within_limit": len(answer) <= MAX_ANSWER_CHARS,
             })
             if has_source and clean_output:
                 break
@@ -127,6 +131,8 @@ def run_turns(*, base: str, key: str, agent: str) -> dict:
                 "missing": missing,
                 "has_source": has_source,
                 "attempts": attempts,
+                "answer_chars": len(answer),
+                "within_limit": len(answer) <= MAX_ANSWER_CHARS,
                 "history": history,
                 "clean_output": clean_output,
                 "expected_source": turn["source"],
@@ -148,7 +154,7 @@ def run_turns(*, base: str, key: str, agent: str) -> dict:
         "passed": same_conversation and all(item["passed"] for item in records),
         "note": (
             "三问同一会话：第二问刻意省略主体、第三问换维度，判据是字符串而不是模型当裁判。"
-            "每问都要求带出处，避免'答对了但没依据'。"
+            "每问核对文件名与主键，包含引用角标的原始答复不超过 300 个字符。"
         ),
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
     }

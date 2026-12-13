@@ -7,7 +7,7 @@
   必须与对外数字重算（T3）同一批改，不能分两次漂移；
 - 函数全部是纯计算，不读环境、不写文件；接入六跳时只做编排，不再改口径。
 
-两个口径的公式与出处见 `docs/superpowers/specs/2026-11-02-p12-...-design.md` §5/§6。
+两个口径的公式与出处见 `docs/design-specs/specs/2026-11-02-p12-...-design.md` §5/§6。
 """
 
 from __future__ import annotations

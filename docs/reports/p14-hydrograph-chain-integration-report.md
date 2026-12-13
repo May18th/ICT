@@ -1,7 +1,7 @@
 # P14 简化水动力过程线链路接入报告
 
 - 日期：2026-11-05
-- 对应设计：[P14 接入设计](../superpowers/specs/2026-11-05-p14-hydrograph-chain-integration.md)
+- 对应设计：[P14 接入设计](../design-specs/specs/2026-11-05-p14-hydrograph-chain-integration.md)
 
 ## 1 已接入位置
 

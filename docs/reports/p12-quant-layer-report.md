@@ -1,7 +1,7 @@
 # P12 定量层落地报告（水文 / 水力 / 不确定性）
 
 - 日期：2026-11-02
-- 对应设计：[P12 多智能体协同 + 场景 v2 设计](../superpowers/specs/2026-11-02-p12-multi-agent-collaboration-and-scenario-v2-design.md) §6.4、T7、T8
+- 对应设计：[P12 多智能体协同 + 场景 v2 设计](../design-specs/specs/2026-11-02-p12-multi-agent-collaboration-and-scenario-v2-design.md) §6.4、T7、T8
 - 本阶段范围：**只做引擎定量模块，不接六步、不注册 MCP 工具、不改任何既有推演数字**
 - 结论：T7 的水文/水力与 T8 的不确定性引擎已落地，39 项新测试全绿；六步与缺口数字保持原口径，留到 T1/T2/T3 一次性重算
 
@@ -56,12 +56,12 @@
 
 本阶段新增 39 项测试（600 → 639），自检校验值随之变更；随后协同层再增至 671（见
 [协同层报告](p12-collab-layer-report.md)），**当前口径以 `pytest -q` 与 `evidence_check` 实跑为准**。
-已按 `AGENTS.md`「单一 owner + 一次性同步」执行：
+已按 `工程约定`「单一 owner + 一次性同步」执行：
 
 - `samples/eval/evidence_expectations.json`：`test_baseline.collected`、`checks.test_suite.docs_declared`；
 - 测试数声明只有一处：`README.md`；
 - 全部"106/106 + 校验值"位置：README、`docs/demo-runbook.md`、
-  `AGENTS.md`；
+  `工程约定`；
 - `docs/reports/evidence-check-report.md` 由命令重生成（勿手改）；
 - 初赛内容稿 `.docx` 已用 bundled python 重新生成（`scripts/build_preliminary_docx.py`）。
 

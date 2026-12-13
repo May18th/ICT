@@ -8,9 +8,9 @@
 
 扫描范围（**全扫 + 排除**，不是显式清单）
 --------------------------------------
-- 根文件 `README.md`、`AGENTS.md`；
+- 根文件 `README.md`；`docs/工程约定.md`（随 `docs/**` 一起扫）；
 - `docs/**`、`scripts/**`、`samples/**` 下的 `.md` / `.py`；
-- 排除：`docs/reports/**`（阶段报告保留落地时数字，政策如此）、`docs/superpowers/**`（设计快照）、
+- 排除：`docs/reports/**`（阶段报告保留落地时数字，政策如此）、`docs/design-specs/**`（设计快照）、
   `docs/tasks/**`、`tests/**`（本文件自己就全是正则字面量，扫自己必然自匹配）。
 
 > 为什么从"显式清单"改成全扫：清单模式下**新增文档永远不会被扫到**。13 工具漂了两轮、
@@ -43,7 +43,7 @@ from decision_poc.urban_dataset import URBAN_ASSETS
 ROOT = Path(__file__).resolve().parents[1]
 
 #: 扫描根：文件直接收，目录递归收。
-SCAN_ROOTS: tuple[str, ...] = ("README.md", "AGENTS.md", "docs", "scripts", "samples")
+SCAN_ROOTS: tuple[str, ...] = ("README.md", "docs", "scripts", "samples")
 
 #: 只扫这些后缀；二进制与 JSON 不参与（JSON 是权威源本身，扫它等于自证）。
 SCAN_SUFFIXES: tuple[str, ...] = (".md", ".py")
@@ -51,7 +51,7 @@ SCAN_SUFFIXES: tuple[str, ...] = (".md", ".py")
 #: 递归时跳过的前缀（相对仓库根）。
 SCAN_EXCLUDES: tuple[str, ...] = (
     "docs/reports/",
-    "docs/superpowers/",
+    "docs/design-specs/",
     "docs/tasks/",
     "tests/",
 )
@@ -348,7 +348,7 @@ COLLAB_MARKERS = ("协同", "collab_agent")
 
 #: 不做 Agent 版本断言的文档：赛题任务单是外部给定原文，里面「发布 v1 / 回滚到 v1」
 #: 指的是本体版本，不是平台 Agent 版本。计数类断言仍扫它（见 ALLOWED_NON_TOTAL）。
-VERSION_CLAIM_EXCLUDES = ("docs/ICT-赛题3-城市内涝事件推演-WorkBuddy任务单.md",)
+VERSION_CLAIM_EXCLUDES = ("docs/赛题3-城市内涝事件推演-任务单.md",)
 
 
 @cache

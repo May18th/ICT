@@ -3,7 +3,7 @@
 - 日期：2026-10-29
 - 角色：Codex（方案规划与评审）
 - 下游：CodeArts（按任务单实现）
-- 上游依据：`docs/ICT-创新赛-赛题3-方案与实施计划.md`、`docs/data-asset-spec.md`、`docs/ontology-bootstrap.md`、`docs/superpowers/plans/2026-10-26-knowledge-governance-rag.md`
+- 上游依据：`docs/ICT-创新赛-赛题3-方案与实施计划.md`、`docs/data-asset-spec.md`、`docs/ontology-bootstrap.md`、`docs/design-specs/plans/2026-10-26-knowledge-governance-rag.md`
 
 ## 1. 目标与边界
 

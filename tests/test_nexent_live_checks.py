@@ -48,9 +48,17 @@ def simulate(monkeypatch, replies):
 
 
 def test_keep_first_response_and_reuse_session(monkeypatch):
-    report, calls = simulate(monkeypatch, [(1, "<code>"), (1, LIMIT), (1, SILL), (1, DUTY)])
+    at_limit = LIMIT.ljust(300, "。")
+    over_limit = at_limit + "字"
+    assert qa.check_presentation(at_limit) == (True, True)
+    assert qa.check_presentation(over_limit) == (True, False)
+    report, calls = simulate(monkeypatch, [(1, over_limit), (1, LIMIT), (1, SILL), (1, DUTY)])
     assert report["passed"] and report["first_try_passed"] == 2
-    assert report["turns"][0]["history"][0]["answer"] == "<code>"
+    first = report["turns"][0]["history"][0]
+    assert first["answer"] == over_limit and first["answer_chars"] == 301
+    assert not first["within_limit"] and report["turns"][0]["within_limit"]
+    raw, _ = simulate(monkeypatch, [(1, "<code>"), (1, LIMIT), (1, SILL), (1, DUTY)])
+    assert raw["turns"][0]["history"][0]["answer"] == "<code>"
     assert all(c["conversation_id"] == 1 for c in calls[1:])
 
 

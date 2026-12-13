@@ -1,16 +1,9 @@
 .venv/
 .venv-exp/
 .pytest_cache/
-.superpowers/
 .worktrees/
 __pycache__/
 *.py[cod]
-
-# Local Codex handoff notes
-codex/
-
-# WorkBuddy 会话记录（工具在本目录启动时会在此落 memory/，不属于项目代码）
-.workbuddy/
 
 # Blender / Unreal 工具链已停用（2026-11-15）：工程与渲染脚本退出仓库，本地文件保留
 visualization/
@@ -32,7 +25,7 @@ out/
 
 # 临时探针脚本与浏览器 crashpad 落盘（`git add -A` 会把它们一起带走，踩过一次）
 tmp_*.py
-codex-cdp-*/
+cdp-*/
 
 # Blender 自动备份
 *.blend1
@@ -74,10 +67,6 @@ experiments/literature_repro/external_kong2023/results/
 visual-check-*/
 vc-*/
 lp-profile-*/
-
-
-# 本机 agent 规则文件（不入库）
-AGENTS.md
 
 # 已停用功能的进度记录（UE / 3D 沙盘）
 docs/ue-real-assets-progress.md

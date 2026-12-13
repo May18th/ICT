@@ -1,7 +1,7 @@
 # P13 简化水动力演进落地报告（马斯京根汇流 + 修正 Puls 调蓄）
 
 - 日期：2026-11-05
-- 对应设计：[P13 简化水动力演进设计](../superpowers/specs/2026-11-05-p13-simplified-hydrodynamics-design.md)
+- 对应设计：[P13 简化水动力演进设计](../design-specs/specs/2026-11-05-p13-simplified-hydrodynamics-design.md)
 - 本阶段范围：**只做引擎定量模块 + 测试 + 文档**，不接六步、不注册 MCP 工具、不改任何既有推演数字
 - 结论：P13 的两种简化演进方法与两个过程线查询已落地，27 项新测试全绿；对外数字只动"测试数 + 期望校验值"，
   106 项自检项数不变
@@ -89,7 +89,7 @@
 | 测试总数 | 776 | **803**（新增 27 项） |
 | 对外数字自检 | 106/106（校验值 `3e01b8b1d25523d5`） | **106/106（校验值 `a60477b1f24dcfa9`）**，项数不变 |
 
-按 `AGENTS.md`「单一 owner + 一次性同步」执行：
+按 `工程约定`「单一 owner + 一次性同步」执行：
 
 - `samples/eval/evidence_expectations.json`：`test_baseline.collected`、`checks.test_suite.docs_declared`；
 - 三份历史文档测试数：`README.md` 与比赛材料归档中的缺口审计、预提交草稿；当前仓内证据索引见 `docs/reports/nexent-evidence-index.md`；

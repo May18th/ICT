@@ -116,5 +116,5 @@ tests/test_quant_hydrodynamics.py   手算对拍 + 边界 + 契约校验
 ## 7 对外数字
 
 - 测试数：776 → 新增用例数（以 `pytest -q` 实跑为准），三份对外文档 + 期望文件一次同步；
-- 期望校验值随 `checks.test_suite.docs_declared` 变更而变，按 AGENTS.md「单一 owner + 一次性同步」执行；
+- 期望校验值随 `checks.test_suite.docs_declared` 变更而变，按 工程约定「单一 owner + 一次性同步」执行；
 - 106 项自检项数不变（本层不新增自检项）。

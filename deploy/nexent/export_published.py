@@ -42,9 +42,9 @@ from platform_client import mint_token  # noqa: E402
 
 #: (agent_id, 期望发布版本号, 名字)。版本号取自北向快照，改版本时同步改这里。
 TARGETS = (
-    (3, 34, "urban_deduction_agent"),
+    (3, 38, "urban_deduction_agent"),
     (4, 12, "urban_collab_agent"),
-    (40, 11, "urban_asset_qa"),
+    (40, 14, "urban_asset_qa"),
 )
 
 

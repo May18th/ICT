@@ -1207,32 +1207,33 @@ button{grid-column:1/-1;justify-self:start;background:#2f756e;border:0;color:#ff
 .form-note b{color:#2f756e}
 a{color:#2f756e}
 </style></head><body><main>
-<h1>反馈注入 · <span>处置结果回写与策略调整</span></h1>
-<div class="sub">填入一次内涝处置结果，系统按评测集评估并写入运行期记录。专家意见以角色扮演方式给出；偏差超过阈值时，候选作废。
+<h1>处置反馈 · <span>记录结果、验证策略</span></h1>
+<div class="sub">记录模拟处置结果。只有达到触发条件，系统才会用其他评测样本验证修订方案；提交不代表采纳或审批。
 <a href="/show">← 回主演示</a> · <a href="/">门户首页</a> · <a href="/evolution">进化对比 →</a></div>
 __FLOW_NAV__
 <form id="f">
-  <p class="form-note"><b>演示环境 · 评测数据。</b>提交后写入运行期记录并触发策略调整，不涉及真实部门处置结果或批复。</p>
-  <label>场景 <input name="scenario_id" value="vd02"></label>
-  <label>分钟 <input name="t_min" type="number" value="45" min="0"></label>
-  <label>片区 <input name="district" value="A-03"></label>
-  <label>实测水深 cm <input name="water_depth_cm" type="number" step="0.1" value="34"></label>
-  <label>受淹道路（逗号分隔）<input name="flooded_road_ids" value="RD-A03-02,RD-A03-05"></label>
-  <label>泵站状态
+  <p class="form-note"><b>演示环境 · 评测数据。</b>提交后记录反馈；满足触发条件时才运行策略评估，不代表现场处置或批复。</p>
+  <div class="form-note"><button type="button" id="fill-simulation">填入模拟示例</button> <span>可选择使用示例；不会自动提交。</span></div>
+  <label>模拟场景编号 <input name="scenario_id" required></label>
+  <label>经过时间（分钟） <input name="t_min" type="number" min="0" required></label>
+  <label>模拟片区编号 <input name="district" required></label>
+  <label>反馈水深（厘米） <input name="water_depth_cm" type="number" min="0" step="0.1" required></label>
+  <label>受淹道路编号（逗号分隔，可不填）<input name="flooded_road_ids"></label>
+  <label>模拟泵站状态
     <select name="pump_state">
       <option value="running">运行中</option><option value="idle">停机</option>
       <option value="fault">故障</option><option value="unknown">未知</option>
     </select></label>
-  <label>来源
+  <label>反馈数据来源
     <select name="source">
       <option value="synthetic">仿真数据</option><option value="assumption">假设值</option>
       <option value="derived">推算值</option><option value="real">实测值</option>
     </select></label>
   <label>预期水深 cm（可空）<input name="expected_depth_cm" type="number" step="0.1"></label>
   <label class="full">备注 <input name="note" placeholder="例如：封路后仍超临界，泵站单台运行"></label>
-  <button type="submit">提交反馈并运行评估</button>
+  <button type="submit">记录反馈</button>
 </form>
-<div id="out">尚无反馈记录</div>
+<div id="out" role="status" aria-live="polite">尚无反馈记录</div>
 <h2 style="font-size:16px;margin:26px 0 8px">反馈流水 <span style="color:#8a9a96;font-weight:400;font-size:12.5px">（最近 30 条，倒序）</span></h2>
 <div id="hist" style="color:#8a9a96;font-size:12.5px">加载中…</div>
 </main><script>
@@ -1247,7 +1248,7 @@ async function loadHist(){
     const rows=(d.runs||[]);
     if(!rows.length){hist.textContent='还没有反馈记录。提交一次就会出现。';return;}
     let html='<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12.5px"><thead><tr>'
-      +['时间','片区·水深','判定','维度','触发','最终标签','降幅 训练·留出','记忆','条目','评审偏差']
+      +['时间','模拟水深（厘米）','是否达到预期','评估重点','是否运行评估','策略版本','偏差变化（评测／复核样本）','历史策略','历史记录条数','评审意见差异']
         .map(h=>'<th style="text-align:left;padding:6px 8px;border-bottom:1px solid #d7e3e0;color:#637470;font-weight:500;white-space:nowrap">'+h+'</th>').join('')
       +'</tr></thead><tbody>';
     for(const x of rows){
@@ -1257,12 +1258,12 @@ async function loadHist(){
         :(Number(x.train_drop).toFixed(4)+' · '+Number(x.holdout_drop||0).toFixed(4));
       html+='<tr style="white-space:nowrap">'
         +cell(x.ts?new Date(x.ts).toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}):'')
-        +cell(x.district+' · '+x.depth_cm+'cm')+cell(x.outcome)
-        +cell(x.dimension||'—')
+        +'<td><b>'+esc(x.depth_cm)+'</b><details><summary>查看模拟记录标识</summary>片区编号：'+esc(x.district||'—')+'</details></td>'+cell(({positive:'达到预期',negative:'未达到预期',neutral:'待核对'})[x.outcome]||'待核对')
+        +cell(({critical_unmet:'重点区缺口',closure_risk:'封控风险',transfer_cost:'调拨成本'})[x.dimension]||(x.dimension?'其他评估项':'—'))
         +cell(x.triggered?'是':'否',x.triggered?'ok':'')
         +cell(x.final_label||'—')
         +cell(drop)
-        +cell(x.triggered?(x.memory_hit?('命中 '+(x.memory_label||'')):'从 v1.0 起步'):'—',x.memory_hit?'ok':'')
+        +cell(x.triggered?(x.memory_hit?('沿用 '+(x.memory_label||'')):'从初始策略开始'):'—',x.memory_hit?'ok':'')
         +cell(x.memory_entries==null?'—':x.memory_entries)
         +cell(rv)
         +'</tr>';
@@ -1271,6 +1272,12 @@ async function loadHist(){
   }catch(err){hist.textContent='流水加载失败：'+err;}
 }
 loadHist();
+document.getElementById('fill-simulation').addEventListener('click',function(){
+  var example={scenario_id:'vd02',t_min:'45',district:'A-03',water_depth_cm:'34',
+    flooded_road_ids:'RD-A03-02,RD-A03-05',pump_state:'running',source:'synthetic'};
+  Object.keys(example).forEach(function(name){f.elements.namedItem(name).value=example[name];});
+  out.textContent='已填入模拟示例。请核对内容，确认后再记录反馈。';
+});
 f.addEventListener('submit',async ev=>{
   ev.preventDefault();
   const fd=new FormData(f),p={};
@@ -1281,17 +1288,29 @@ f.addEventListener('submit',async ev=>{
     else if(k==='flooded_road_ids'){p[k]=String(v).split(',').map(s=>s.trim()).filter(Boolean);}
     else {p[k]=v;}
   }
-  out.textContent='计算中（演化会跑一遍 12 例校验，约 1-2 秒）…';
+  const submit=f.querySelector('button[type="submit"]');
+  if(submit.disabled){return;}
+  submit.disabled=true;
+  out.textContent='正在处理反馈，请勿重复提交…';
   try{
     const r=await fetch('/feedback',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)});
     const d=await r.json();
-    let tip='';
-    if(d.ledger&&d.ledger.state==='stale'){tip=NL+NL+'[台账待同步] '+d.ledger.hint;}
-    else if(d.ledger&&d.ledger.state==='fresh'){tip=NL+NL+'[台账已同步] '+d.ledger.hint;}
-    else if(d.ledger&&d.ledger.hint){tip=NL+NL+'[台账状态未知] '+d.ledger.hint;}
-    out.textContent=JSON.stringify(d,null,2)+tip;
+    if(!r.ok||!d.feedback_id){
+      out.textContent=r.status===400?'未提交成功。请核对场景、水深和时间后再试。':'未能确认提交结果。请先刷新反馈流水核对，再决定是否重试。';
+      return;
+    }
+    const e=d.evolution||{};
+    const evaluation=e.triggered
+      ? (e.final_label?'评估结束，当前策略版本：'+e.final_label+'。':'已运行评估，未返回新版本。')
+      : '本次未达到策略评估的触发条件。';
+    const sync='本次只写入本地反馈记录，不会自动同步到 Nexent。';
+    out.textContent=['反馈已记录。',evaluation,sync].join(NL);
+    const trace=document.createElement('details'), label=document.createElement('summary');
+    label.textContent='查看反馈记录编号'; trace.append(label, document.createTextNode(String(d.feedback_id)));
+    out.append(trace);
     loadHist();
-  }catch(err){out.textContent='请求失败：'+err;}
+  }catch(err){out.textContent='未能确认提交结果。请先刷新反馈流水核对，再决定是否重试。';}
+  finally{submit.disabled=false;}
 });
 </script></body></html>""".replace("__FLOW_NAV__", _flow_nav("evolution")))
 
@@ -1328,8 +1347,8 @@ td{padding:6px 8px;border-bottom:1px solid #e7efed;vertical-align:top}
 .muted{color:#8a9a96;font-size:12.5px}
 a{color:#2f756e}
 </style></head><body><main>
-<h1>方案评审 · <span>人工评分与修正建议</span></h1>
-<div class="sub">四维评分只做样本记录，不参与策略判定；填入「建议调拨」才会进入策略评估。评分为个人意见，不代表部门审批。评分口径：__NOTE__。
+<h1>方案评审 · <span>记录评分与修订意见</span></h1>
+<div class="sub">评分用于复核处置建议，不改变策略。只有另填「建议怎么调拨」，才会把该建议交给评估程序；结果不代表审批。评分口径：__NOTE__。
 <a href="/show">← 回主演示</a> · <a href="/">门户首页</a> · <a href="/feedback">反馈注入 →</a> · <a href="/evolution">进化对比 →</a></div>
 __FLOW_NAV__
 <div class="stats">__STATS__</div>
@@ -1338,10 +1357,10 @@ __FLOW_NAV__
   <label>角色 <input name="reviewer_role" placeholder="如 水务调度负责人（角色扮演）"></label>
   <label>阶段
     <select name="phase">
-      <option value="before">before（看方案前）</option>
-      <option value="after">after（看方案后）</option>
+      <option value="before">看方案前</option>
+      <option value="after">看方案后</option>
     </select></label>
-  <label>建议调拨 <input name="suggested_allocation" placeholder="A-03=5,B-01=1（留空则不提候选）"></label>
+  <label>建议怎么调拨（可不填） <input name="suggested_allocation" placeholder="片区编号=台数；多片区用逗号分隔"></label>
   <label>结论准确性 1-5 <input name="accuracy" type="number" min="1" max="5" step="1" value="4"></label>
   <label>时效性 1-5 <input name="timeliness" type="number" min="1" max="5" step="1" value="4"></label>
   <label>安全性/风险提示 1-5 <input name="safety" type="number" min="1" max="5" step="1" value="4"></label>
@@ -1349,9 +1368,9 @@ __FLOW_NAV__
   <label class="full">备注 <textarea name="comment" rows="3" placeholder="填写评分理由；如需提出修正意见，请填上方「建议调拨」"></textarea></label>
   <button type="submit">提交评审</button>
 </form>
-<div id="out">尚无评审记录</div>
-<h2>最近提交 <span class="muted">（最新 8 条）</span></h2>
-__RECENT__
+<div id="out" role="status" aria-live="polite">尚无本次提交结果</div>
+<h2>最近提交 <span class="muted">（最新 8 条）</span> <a href="/review" class="muted">刷新列表</a></h2>
+<div id="recent-reviews">__RECENT__</div>
 </main><script>
 const f=document.getElementById('f'),out=document.getElementById('out');
 const DIMS=['accuracy','timeliness','safety','explainability'];
@@ -1363,13 +1382,33 @@ f.addEventListener('submit',async ev=>{
     if(DIMS.indexOf(k)>=0){p.scores[k]=parseInt(v,10);}
     else{p[k]=v;}
   }
-  out.textContent='提交中…';
+  const submit=f.querySelector('button[type="submit"]');
+  if(submit.disabled){return;}
+  submit.disabled=true;
+  out.textContent='正在保存评审，请勿重复提交…';
   try{
     const r=await fetch('/api/reviews',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)});
     const d=await r.json();
-    out.textContent=JSON.stringify(d,null,2);
-    setTimeout(()=>location.reload(),1800);
-  }catch(err){out.textContent='请求失败：'+err;}
+    if(!r.ok||!d.submission_id){
+      out.textContent=r.status===400?'未保存评审。请核对评审人、评分及建议调拨的格式。':'未能确认保存。请先刷新最近提交列表核对。';
+      return;
+    }
+    const parts=[d.created?'评审已保存。':'同一份评审已存在，未重复保存。'];
+    if(d.gate_candidate){parts.push(d.evolution&&d.evolution.eligible===true?'修正建议已进入离线评估，不代表审批通过。':'已记录修正建议；当前未确认通过评估门槛。');}
+    else{parts.push('本次只记录评分，不改变策略。');}
+    out.textContent=parts.join(' ');
+    try {
+      const listResponse=await fetch('/review',{cache:'no-store'});
+      if(!listResponse.ok){throw Error('review list unavailable');}
+      const html=new DOMParser().parseFromString(await listResponse.text(),'text/html');
+      for(const selector of ['.stats','#recent-reviews']){
+        const source=html.querySelector(selector), target=document.querySelector(selector);
+        if(!source||!target){throw Error('review list unavailable');}
+        target.replaceWith(source);
+      }
+    } catch(listError){out.textContent+=' 列表未刷新，可手动重新加载。';}
+  }catch(err){out.textContent='未能确认保存。请先刷新最近提交列表核对。';}
+  finally{submit.disabled=false;}
 });
 </script></body></html>"""
 
@@ -1396,28 +1435,32 @@ def build_review_html() -> str:
     stats = [
         card("样本数", str(summary["total"])),
         card("评审人", f"{reviewers}/{reviews.MIN_REVIEWERS}", "ok" if reviewers >= reviews.MIN_REVIEWERS else "warn"),
-        card("before 均分", "—" if before is None else f"{before:.2f}"),
-        card("after 均分", "—" if after is None else f"{after:.2f}"),
+        card("评审前均分", "—" if before is None else f"{before:.2f}"),
+        card("评审后均分", "—" if after is None else f"{after:.2f}"),
         card("前后差", "—" if delta is None else f"{delta:+.2f}"),
         card("待评估候选", str(summary["gate_candidates"])),
     ]
 
     rows: list[str] = []
     for item in list(submissions)[-8:][::-1]:
-        allot = "，".join(f"{k}={v}" for k, v in item.suggested_allocation.items()) or "—"
+        allot = "，".join(f"{k}：{v} 台" for k, v in item.suggested_allocation.items())
+        allot_cell = (
+            f"<details><summary>查看建议调拨（{len(item.suggested_allocation)} 个片区）</summary>{_esc(allot)}</details>"
+            if item.suggested_allocation else "未提出"
+        )
         rows.append(
             "<tr>"
             f"<td>{_esc(item.created_at[:16].replace('T', ' '))}</td>"
-            f'<td>{_esc(item.reviewer_id)}<br><span class="muted">{_esc(item.reviewer_role)}</span></td>'
-            f"<td>{_esc(item.phase)}</td>"
+            f'<td>{_esc(item.reviewer_role or "评审人")}<details><summary>查看评审人标识</summary>{_esc(item.reviewer_id)}</details></td>'
+            f"<td>{_esc(dict(before='看方案前', after='看方案后').get(item.phase, item.phase))}</td>"
             f"<td>{item.overall:.2f}</td>"
             f"<td>{item.scores.accuracy}/{item.scores.timeliness}/{item.scores.safety}/{item.scores.explainability}</td>"
-            f"<td>{_esc(allot)}</td>"
+            f"<td>{allot_cell}</td>"
             f"<td>{_esc(item.comment or '—')}</td>"
             "</tr>"
         )
     head = "".join(
-        f"<th>{h}</th>" for h in ("时间", "评审人", "阶段", "总分", "准/时/安/释", "建议调拨", "备注")
+        f"<th>{h}</th>" for h in ("时间", "评审人", "阶段", "总分（满分 5）", "准确性／时效／安全／可解释性", "建议调拨", "备注")
     )
     body = "".join(rows) if rows else '<tr><td colspan="7" class="muted">还没有提交记录。</td></tr>'
     recent = f"<table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>"
@@ -1656,24 +1699,24 @@ __FLOW_NAV__
 <main>
   <section class="panel">
     <div class="switch">
-      <span class="sw on">台账问答 · 结论可定位原文</span>
-      <a class="sw" style="text-decoration:none" href="__WEB_BASE__/zh/workbench" target="_blank" rel="noopener">打开平台原生界面 ↗</a>
+      <span class="sw on">模拟台账核验</span>
+      <a class="sw" style="text-decoration:none" href="__NEXENT_NATIVE__">前往 Nexent 提问 →</a>
       <span class="spacer"></span>
-      <select id="agentSel" title="问哪个智能体"><option value="deduction">推演（事件事实）</option><option value="asset_qa">台账问答</option></select>
+      <select id="agentSel" aria-label="核验方式"><option value="deduction">模拟处置</option><option value="asset_qa">查台账</option></select>
     </div>
-    <div class="hint">回答中的定位可跳转台账原文。平台原生对话界面需要登录后打开。</div>
+    <div class="hint">通用业务问题请前往 Nexent；本页用于核对模拟台账依据，不作实际应急判断。</div>
     <div id="chatpane">
-      <div id="feed"><div class="msg ai">支持自然语言提问，例如「责任主体」「处置顺序」「依据条款」。
-问题中可写入事件编号（例如 WO-20261029-009）。定位可展开台账原文。</div></div>
-      <div class="askbar" id="asks"><button type="button" class="ask" data-agent="deduction">查询某路段积水 30 cm 时的首要处置责任部门</button><button type="button" class="ask" data-agent="deduction">查询封路与开泵的处置顺序及规则依据</button><button type="button" class="ask" data-agent="asset_qa">查询兴华路泵站的设计流量</button></div>
-      <form id="f"><textarea id="q" placeholder="Enter 发送 · Shift+Enter 换行"></textarea><button class="send" id="go">发送</button></form>
+      <div id="feed"><div class="msg ai">先在 Nexent 了解处置建议，再在这里查看演示台账、定位原文和核对版本。</div></div>
+      <div class="askbar" id="asks"><button type="button" class="ask" data-agent="deduction">用模拟记录查看处置顺序及依据</button></div>
+      <form id="f"><textarea id="q" aria-label="输入台账核验问题" placeholder="输入需要核验的模拟台账问题"></textarea><button class="send" id="go">核验</button></form>
     </div>
   </section>
   <section class="panel">
     <div class="tabs">
-      <button class="tab on" data-tab="event">事件</button>
+      <button class="tab on" data-tab="guide">怎么用</button>
+      <button class="tab" data-tab="event">模拟记录</button>
       <button class="tab" data-tab="evidence">证据</button>
-      <button class="tab" data-tab="tools">取证过程</button>
+      <button class="tab" data-tab="tools">工具记录</button>
       <button class="tab" data-tab="selfcheck">自检</button>
       <button class="tab" data-tab="replay">重跑</button>
     </div>
@@ -1748,7 +1791,9 @@ function send(){
         });
         n.appendChild(cbox);
       }
-      note((res.d.agent||'本地规则引擎')+' · 会话 '+(conv||'-')+(refs.length?(' · '+refs.length+' 条可定位引用'):'')+(cites.length?(' · '+cites.length+' 条知识库引用'):''));
+      note((res.d.offline?'本地规则推演（离线）':'Nexent 推演')
+        +(refs.length?(' · '+refs.length+' 条可定位引用'):'')+(cites.length?(' · '+cites.length+' 条知识库引用'):''));
+      if(conv||res.d.agent){fold(n,'查看会话编号', '智能体标识：'+(res.d.agent||'—')+'；平台会话编号：'+(conv||'—'));}
       if(refs.length||cites.length){ verifyAll(refs,cites,n); }
       stat.textContent='已连接';
     })
@@ -1792,11 +1837,12 @@ function renderVerify(d){
     var kind=el('span','mono',it.kind==='citation'?'知识库引用':'直接引用');
     kind.style.fontSize='12px'; kind.style.color='#6b7280'; kind.style.marginLeft='8px';
     box.appendChild(kind);
-    var src=el('div','mono',it.input);
+    var src=el('div',null,it.ok?refCn(it.resolved_ref||it.input):'暂未能定位原文');
     src.style.fontSize='12px'; src.style.color='#374151'; src.style.marginTop='6px'; src.style.wordBreak='break-all';
     box.appendChild(src);
+    fold(box,'查看原始引用及文件位置','引用：'+(it.input||'—')+'；原始文件：'+(it.source_path||'—'));
     if(it.ok){
-      var meta=el('div','mono',(it.source_path||'')+(it.span?(' · 第 '+it.span.start+'–'+it.span.end+' 行'):(it.row?(' · 第 '+it.row+' 行'):'')));
+      var meta=el('div',null,humanFile(it.source_path||'')+(it.span?(' · 第 '+it.span.start+'–'+it.span.end+' 行'):(it.row?(' · 第 '+it.row+' 行'):'')));
       meta.style.fontSize='12px'; meta.style.color='#6b7280'; meta.style.marginTop='4px';
       box.appendChild(meta);
       box.appendChild(el('pre','excerpt',it.excerpt||''));
@@ -2037,10 +2083,18 @@ function loadEvent(){
       // 工单描述本身以路名开头（"兴华路 K0+320 积水深约…"），再拼一次路名会重复
       var road=ev.road_name||ev.road_id||'';
       if(road && desc.indexOf(road)===0){desc=desc.slice(road.length).replace(/^[ ·]+/,'');}
-      opt.textContent=ev.event_id+' · '+road+(desc?(' · '+desc):'');
+      opt.textContent='模拟记录 '+(sel.options.length+1)+(road?(' · '+road):'')+(desc?(' · '+desc):'');
+      opt.title='原始工单编号：'+ev.event_id;
       sel.appendChild(opt);
     });
-    var want=(curEvent&&curEvent.id)||d.default||events[0].event_id;
+    var want=curEvent?.id;
+    if(!want){
+      var placeholder=document.createElement('option');
+      placeholder.value=''; placeholder.textContent='选择一条模拟记录'; placeholder.disabled=true;
+      sel.prepend(placeholder); sel.selectedIndex=0;
+      host.replaceChildren(el('div','empty','请先选择一条模拟记录。这里不会自动套用某张工单。'));
+      return;
+    }
     for(var i=0;i<sel.options.length;i++){ if(sel.options[i].value===want){ sel.selectedIndex=i; break; } }
     var picked=sel.options[sel.selectedIndex];
     curEvent={id:picked.value, asOf:picked.dataset.asof||''};
@@ -2119,15 +2173,15 @@ function renderEvent(d, target){
   // 已办结事件直接拒推（conclusion.refused），不产出处置方案——这一屏显示拒推，
   // 而不是显示一排 0。判断依据是 observed 里有没有 refused。
   if(ob.refused){
-    line.textContent=d.event_id+' · 工单已结案，不给出处置方案';
+    line.textContent='该模拟工单已结案，不再生成处置方案';
     line.className='warn';
   }else{
-    line.textContent=(ob.district||'—')+' 片区 · '+(LEVEL_CN[ob.response_level]||ob.response_level||'未定级')
-      +' · '+(ob.depth_cm?('积水 '+ob.depth_cm+' cm'):'无水深记录');
+    line.textContent=(LEVEL_CN[ob.response_level]||ob.response_level||'未定级')
+      +' · '+(ob.depth_cm!=null?('模拟积水 '+ob.depth_cm+' 厘米'):'无水深记录');
   }
   host.appendChild(line);
   if(ob.trigger){
-    var sub=el('div','empty','触发：'+ob.trigger);
+    var sub=el('div','empty','风险判断依据：'+H(ob.trigger));
     sub.style.fontSize='12px';
     host.appendChild(sub);
   }
@@ -2151,7 +2205,7 @@ function renderEvent(d, target){
     foot0.textContent='工单上报时间 '+(humanTime(d.as_of)||'-');
     host.appendChild(foot0);
     fold(host,'技术信息（这份结论由哪一版规则、哪一份数据算出）',
-      '规则版本 '+(d.rules_version||'-')+'；数据标识 '+String(d.snapshot_hash||'-')
+      '原始工单编号 '+(d.event_id||'—')+'；规则版本 '+(d.rules_version||'-')+'；数据标识 '+String(d.snapshot_hash||'-')
       +'。智能体原话：'+(ob.refused||'-')+'。核对时可拿这几项回查同一次推演。');
     return;
   }
@@ -2186,7 +2240,7 @@ function renderEvent(d, target){
   cf.forEach(function(c){
     var row=el('div');
     row.style.fontSize='13px'; row.style.lineHeight='1.7'; row.style.padding='3px 0';
-    row.appendChild(el('b',null,(c.conflict_id||'')+' '));
+    if(c.conflict_id){row.title='冲突记录编号：'+c.conflict_id;}
     row.appendChild(el('span','warn',(KIND_CN[c.kind]||c.kind||'')+'　'));
     var raw=((c.subject||'')+(c.detail?('：'+c.detail):''));
     var body=el('span',null,H(raw));
@@ -2214,8 +2268,9 @@ function renderEvent(d, target){
     var row=el('div');
     row.style.fontSize='13px'; row.style.padding='2px 0';
     var nm=LABELS[g.resource_id];
-    row.textContent=(nm||(g.resource_id||''))
-      +'：需 '+g.required+' '+g.unit+'，可用 '+g.available+'，缺 '+g.gap+' '+g.unit;
+    var unit=g.unit?' '+g.unit:'';
+    row.textContent=(nm||'未注明名称的资源')
+      +'：需要 '+g.required+unit+'，可用 '+g.available+unit+'，缺 '+g.gap+unit;
     row.title=(g.resource_id||'');
     if(Number(g.gap)>0){row.className='bad';}
     host.appendChild(row);
@@ -2257,7 +2312,7 @@ function renderEvent(d, target){
   foot.textContent='推演时间 '+(humanTime(d.as_of)||'-');
   host.appendChild(foot);
   fold(host,'技术信息（这份结论由哪一版规则、哪一份数据算出）',
-    '规则版本 '+(d.rules_version||'-')+'；数据标识 '+String(d.snapshot_hash||'-')
+    '原始工单编号 '+(d.event_id||'—')+'；模拟片区编号 '+(ob.district||'—')+'；规则版本 '+(d.rules_version||'-')+'；数据标识 '+String(d.snapshot_hash||'-')
     +'。核对时可拿这两项回查同一次推演。');
 }
 
@@ -2338,11 +2393,11 @@ function renderStructured(s, host, labels){
     cf.forEach(function(c){
       var row=el('div');
       row.style.fontSize='12.5px'; row.style.lineHeight='1.7';
-      row.appendChild(el('b',null,(c.conflict_id||'')+' '));
+      if(c.conflict_id){row.title='冲突记录编号：'+c.conflict_id;}
       row.appendChild(el('span','warn',(KIND_CN[c.kind]||c.kind||'')+' '));
       // 模型有时只交 conflict_id 与 kind，不给正文，别留一片空白
       var bodyText=H(c.subject||c.detail||'');
-      var body=el('span',bodyText?'':'empty',bodyText||'（这条只给了编号与类型，正文见右侧「事件」栏）');
+      var body=el('span',bodyText?'':'empty',bodyText||'（仅返回冲突类型；可在「模拟记录」核对细节。）');
       body.title=String(c.subject||c.detail||'');
       row.appendChild(body);
       wrap.appendChild(row);
@@ -2350,7 +2405,7 @@ function renderStructured(s, host, labels){
   }
   if(typeof s.resource_gap==='number'||typeof s.resource_gap==='string'){
     wrap.appendChild(blockTitle('资源缺口'));
-    var g=el('div',null,'缺口 '+s.resource_gap+'（明细见右侧「事件」栏）');
+    var g=el('div',null,'资源缺口：'+s.resource_gap+'。资源类型和单位请在「模拟记录」核对。');
     g.style.fontSize='12.5px';
     wrap.appendChild(g);
   }
@@ -2358,7 +2413,7 @@ function renderStructured(s, host, labels){
   raw.style.marginTop='8px';
   var sum=document.createElement('summary');
   sum.style.cursor='pointer'; sum.style.fontSize='12px'; sum.style.color='#6b7280';
-  sum.textContent='原始 JSON（模型交卷内容）';
+  sum.textContent='查看原始结构化结果（含台账编号）';
   raw.appendChild(sum);
   var pre=el('pre','excerpt',JSON.stringify(s,null,1));
   pre.style.fontSize='11.5px'; pre.style.maxHeight='240px'; pre.style.overflow='auto'; pre.style.marginTop='6px';
@@ -2456,11 +2511,22 @@ function setTab(name){
   current=name;
   var tabs=document.querySelectorAll('.tab');
   for(var i=0;i<tabs.length;i++){tabs[i].className='tab'+(tabs[i].dataset.tab===name?' on':'');}
-  if(name==='event'){loadEvent();}
+  if(name==='guide'){
+    pane.replaceChildren();
+    pane.appendChild(blockTitle('怎么核对处置依据'));
+    var steps=el('ol','body');
+    ['通用问题先在 Nexent 提问，不用提供工单号。',
+     '要了解核验过程，点左侧「用模拟记录查看处置顺序及依据」。',
+     '打开回答下方的引用，核对原文及版本；「工具记录」可查看调用结果。'
+    ].forEach(function(step){steps.appendChild(el('li',null,step));});
+    pane.appendChild(steps);
+    pane.appendChild(el('p','hint','模拟记录、回放和对照结果不代表现场运行或审批。'));
+  }
+  else if(name==='event'){loadEvent();}
   else if(name==='tools'){loadTools();}
   else if(name==='selfcheck'){loadStatus();}
   else if(name==='replay'){loadReplay();}
-  else if(!pane.querySelector('dl')){pane.innerHTML='<div class="empty">点左边的依据芯片，这里显示台账原文。</div>';}
+  else if(!pane.querySelector('dl')){pane.innerHTML='<div class="empty">请打开回答下方的引用，这里会显示台账原文。</div>';}
 }
 
 function loadTools(){
@@ -2470,7 +2536,7 @@ function loadTools(){
     var rows=(d.entries||[]).slice().reverse();
     if(!rows.length){pane.appendChild(el('div','empty','还没有工具调用记录。'));return;}
     var t=el('table'), head=el('tr');
-    ['时间','动作','结果','耗时','数据标识'].forEach(function(h){head.appendChild(el('th',null,h));});
+    ['时间','工具','是否成功','耗时','记录标识'].forEach(function(h){head.appendChild(el('th',null,h));});
     t.appendChild(head);
     rows.forEach(function(r){
       var tr=el('tr');
@@ -2485,8 +2551,9 @@ function loadTools(){
       if(!ok&&r.error_code){st.title='错误码 '+r.error_code;}
       tr.appendChild(st);
       tr.appendChild(el('td','mono',(r.latency_ms!==null&&r.latency_ms!==undefined)?(r.latency_ms+' ms'):'-'));
-      var snap=el('td','mono',(r.snapshot_hash||'').slice(0,10)||'-');
-      if(r.snapshot_hash){snap.title='完整记录哈希 '+r.snapshot_hash;}
+      var snap=el('td');
+      if(r.snapshot_hash){fold(snap,'查看校验标识','完整记录指纹：'+r.snapshot_hash);}
+      else{snap.textContent='未提供';}
       tr.appendChild(snap);
       t.appendChild(tr);
     });
@@ -2572,7 +2639,7 @@ else{
   // 带锚点进来直接落到对应页签：/data 页脚的「自检明细」指向 #selfcheck，
   // 没有这段的话只会打开工作台停在「事件」，等于链接失效。
   var startTab = (location.hash || '').replace('#', '');
-  setTab(({event:1,evidence:1,tools:1,selfcheck:1,replay:1})[startTab] ? startTab : 'event');
+  setTab(({guide:1,event:1,evidence:1,tools:1,selfcheck:1,replay:1})[startTab] ? startTab : (curEvent ? 'event' : 'guide'));
 }
 // #ask=<问题>&agent=deduction：打开就自动问一句，演示时把链接发出去即可。
 // 只在显式带这个 hash 时才触发，正常打开不会偷偷调平台。
@@ -3635,11 +3702,12 @@ _FLOW_NAV_STYLE = """<style>
 
 def _flow_nav(current: str) -> str:
     steps = (
-        ("show", "01 演示", "/show"),
-        ("workbench", "02 证据", "/workbench"),
+        ("home", "拓展首页", "/"),
+        ("show", "01 模拟流程", "/show"),
+        ("workbench", "02 依据", "/workbench"),
         ("data", "03 数据", "/data"),
-        ("evolution", "04 进化", "/evolution"),
-        ("limits", "05 边界", "/limits"),
+        ("evolution", "04 策略对比", "/evolution"),
+        ("limits", "05 能力边界", "/limits"),
     )
     links: list[str] = []
     for index, (key, label, href) in enumerate(steps):
@@ -3647,13 +3715,17 @@ def _flow_nav(current: str) -> str:
         links.append(f'<a href="{href}"{active}>{label}</a>')
         if index < len(steps) - 1:
             links.append("<span aria-hidden=\"true\">→</span>")
-    return _FLOW_NAV_STYLE + '<nav class="flow-nav" aria-label="操作路径"><span class="flow-label">操作路径</span>' + "".join(links) + "</nav>"
+    return _FLOW_NAV_STYLE + '<nav class="flow-nav" aria-label="操作路径"><span class="flow-label">拓展页面</span>' + "".join(links) + "</nav>"
+
+
+def _native_workbench_url() -> str:
+    web = os.getenv("NEXENT_WEB_BASE", "http://localhost:3000").rstrip("/")
+    return _html_escape(web + "/zh/workbench")
 
 
 def build_workbench_html() -> str:
-    """注入平台对话页地址。平台 Web 与北向不是同一个端口，所以单独取 env。"""
-    web = os.getenv("NEXENT_WEB_BASE", "http://localhost:3000").rstrip("/")
-    return _WORKBENCH_PAGE.replace("__WEB_BASE__", web).replace("__FLOW_NAV__", _flow_nav("workbench"))
+    """链接到 Nexent 原生问答；本页保留模拟取证和复核功能。"""
+    return _WORKBENCH_PAGE.replace("__NEXENT_NATIVE__", _native_workbench_url()).replace("__FLOW_NAV__", _flow_nav("workbench"))
 
 
 def build_map2d_html() -> tuple[int, str, bytes]:
@@ -3804,7 +3876,7 @@ def portal_payload() -> dict[str, Any]:
 _PORTAL_PAGE = """<!DOCTYPE html>
 <html lang=zh-CN><meta charset=utf-8>
 <meta name=viewport content='width=device-width,initial-scale=1'>
-<title>城市内涝跨部门决策 · 可核查推演</title>
+<title>拓展工作台 · 城市内涝应急决策</title>
 <style>
 :root{
   --bg:#f3f5f5; --panel:#fff; --line:#dfe6e3; --line2:#cbd7d2;
@@ -3895,12 +3967,11 @@ footer{padding:22px 34px 0;color:var(--dim);font-size:12px;display:flex;flex-wra
 <body>
 <header>
   <div class=grow>
-    <h1>城市内涝跨部门决策 · 可核查推演</h1>
-    <p class=lead>一次路口积水事件的处置推演：确定处置优先级与责任部门，每条结论附台账原文定位。<br>
-      <b>范围：</b>只做一个约 3 公里的街区尺度场景（代号「兴华路片区」）。<b>路名与设施编号为场景代号，不是测绘数据；底图为成都真实路网。</b></p>
+    <h1>城市内涝应急决策 · 拓展工作台</h1>
+    <p class=lead>在 Nexent 原生界面提问，了解风险、处置顺序、跨部门协同和资源调度。这里用于核对依据、回放模拟过程和记录复核意见。<br>
+      <b>使用边界：</b>地图用于作参考；模拟数据和推演结果不是实时监测、调度指令或审批。</p>
   </div>
-  <div class=plat>本项目 3 个智能体（另 3 个同题对照）· 主智能体接入 4 个工具<br>
-    配置可整包迁移 · 支持断网运行</div>
+  <div class=plat><a href="__NEXENT_NATIVE__">进入 Nexent 提问 →</a><br>通用问题不要求工单号</div>
 </header>
 
 <section id=statusbar>
@@ -3915,21 +3986,21 @@ footer{padding:22px 34px 0;color:var(--dim);font-size:12px;display:flex;flex-wra
 <main>
   <section class=asks>
     <div class=ask-grid>
-      <a class=ask href="/map2d"><b>① 系统概览</b>
+      <a class=ask href="/map2d"><b>① 查看模拟态势</b>
         <span>积水深度、封路、泵站状态、跨区调泵，单屏呈现</span></a>
-      <a class=ask href="/map2d"><b>② 推演流程</b>
-        <span>7 步事件链：降雨、堵塞、派单、缺口、增援、封路、退水</span></a>
-      <a class=ask href="/data"><b>③ 证据依据</b>
+      <a class=ask href="/show"><b>② 查看处置步骤</b>
+        <span>逐步查看风险判断、责任分工、策略对比与态势回放</span></a>
+      <a class=ask href="/data"><b>③ 核对数据来源</b>
         <span>逐字段核对出处：真实底图 / 场景台账 / 示意数据 / 可重跑结果</span></a>
-      <a class=ask href="/limits"><b>④ 能力边界</b>
-        <span>同题三组对照：工具可用 8/8，不可用 2/8；已知偏差与适用范围</span></a>
+      <a class=ask href="/limits"><b>④ 查看适用范围</b>
+        <span>查看同题对照、已知误差及尚未验证的范围</span></a>
     </div>
     <div class=sub-links>
-      <span class=sub-hd>参与与技术页</span>
+      <span class=sub-hd>演示、复核与自检</span>
       <a href="/show">一键演示（五幕）</a>
       <a href="/workbench">证据查询与台账定位</a>
       <a href="/evolution">策略调整与版本回滚</a>
-      <a href="/feedback">反馈注入</a>
+      <a href="/feedback">处置反馈</a>
       <a href="/review">方案评审</a>
       <a href="/status">内部自检</a>
     </div>
@@ -3937,7 +4008,7 @@ footer{padding:22px 34px 0;color:var(--dim);font-size:12px;display:flex;flex-wra
 
   <section class=cards>
     <article class=card>
-      <div class=kicker>问答式</div>
+      <div class=kicker>证据核验</div>
       <h2>证据工作台</h2>
       <p>支持「责任主体」「处置顺序」这类提问，每条结论附台账原文定位。
         同一个问题可以重跑并逐条比对。</p>
@@ -3950,8 +4021,8 @@ footer{padding:22px 34px 0;color:var(--dim);font-size:12px;display:flex;flex-wra
     </article>
 
     <article class=card>
-      <div class=kicker>态势式</div>
-      <h2>2.5D 俯视大屏</h2>
+      <div class=kicker>离线回放</div>
+      <h2>模拟态势回放</h2>
       <p>现场态势单屏呈现：积水范围与深度、封路、泵站状态、跨区调泵；七步推演支持回放。</p>
       <ul class=points>
         <li>台账尺寸按真实米数画，平面布局为示意坐标</li>
@@ -4293,8 +4364,8 @@ footer{padding:0 40px 30px;color:var(--dim);font-size:12px;display:flex;gap:16px
 <body>
 <header>
   <div class=grow>
-    <h1>数据来源与口径</h1>
-    <p class=lead>三类数据分别标注来源、许可与生成方式。</p>
+    <h1>数据来源与使用范围</h1>
+    <p class=lead>先区分真实底图、模拟记录与规则计算，再查看原始出处和使用限制。</p>
     <p class=lead style="font-size:12px;color:var(--dim);margin-top:5px;max-width:900px">
       术语关系：<b>评测场景</b>是整个虚构情境（一块街区、一场雨、一套台账）；
       <b>演示台账</b>是其中的原始单据集（工单、设施、库存、职责、通告）；
@@ -4338,15 +4409,15 @@ __FLOW_NAV__
     <ul class=set id=settings>__SETTINGS__</ul>
   </section>
 
-  <section class=wide>
-    <h2>场景路网的位置参照<span class="tag">沿路取点比对</span></h2>
+  <details class="wide"><summary>查看模拟路网与真实底图的对照</summary>
+    <h2>模拟路网与真实底图的偏差</h2>
     <p class=note id=alias-note>场景路名为代号，参照道路仅用于定位，<b>不构成名称对应关系</b>。
-      <a href="/map2d?entity=R-101">在大屏上定位兴华路 →</a></p>
+      <a href="/map2d?entity=R-101">在回放中定位这条示例道路 →</a></p>
     <table>
       <tr><th>场景路名</th><th>参照的真实道路</th><th class=num>中位偏差</th><th class=num>九成落在</th></tr>
       <tbody id=alias-rows>__ALIAS_ROWS__</tbody>
     </table>
-  </section>
+  </details>
 
   <section class=wide>
     <h2>计算结果<span class="tag">可按规则重跑</span></h2>
@@ -4857,7 +4928,7 @@ def build_portal_html() -> str:
     只读快照与期望文件的字面值（毫秒级），不跑 evidence_check（那要两秒）。
     前端仍会再拉一次 /api/portal 续订，这里填的值只影响首帧。
     """
-    html = _PORTAL_PAGE
+    html = _PORTAL_PAGE.replace("__NEXENT_NATIVE__", _native_workbench_url())
     try:
         payload = portal_payload()
     except Exception:  # noqa: BLE001 - 首页缺这块也要能打开
@@ -5210,13 +5281,13 @@ footer{padding:26px 34px 40px;max-width:1280px;color:var(--dim);font-size:12px;l
 <header>
   <a class=back href="/show">← 回主演示</a>
   <p class=kicker>④ 能力边界</p>
-  <h1>能力边界与误差对照</h1>
+  <h1>能力边界：结果能用到哪一步</h1>
   <p class=lede>同题对照只改变工具是否可用，其余条件相同。会话编号可在 Nexent 平台回查。</p>
 </header>
 __FLOW_NAV__
 <div class=wrap>
 
-  <div class=judge><b>结果：</b>工具可用时逐项命中台账；工具不可用时只剩结构。</div>
+  <div class=judge><b>结论：</b>在这组对照中，工具可用时能逐项核对台账。工具不可用时，仍可能组织出一个回答，但不能把未核实的说法当作事实。</div>
 
   <dl class=sum4>
     <div><dt>工具可用</dt><dd>__A_PASSED__/__A_TOTAL__<span>与离线推演逐项一致</span></dd></div>
@@ -5613,16 +5684,16 @@ __FLOW_NAV__
     <div class=next-step><strong>演示之后</strong><a href="/workbench">去证据工作台 →</a><a href="/evolution">看策略进化 →</a></div>
   </aside>
   <div id=kick><div class=card>
-    <h1>一键演示</h1>
-    <p>收到工单 → 冲突曝光 → 策略进化 → 重新推演 → 大屏退水</p>
+    <h1>模拟处置全过程</h1>
+    <p>识别风险 → 明确部门职责 → 对比调度方案 → 检查调整结果 → 回放态势变化</p>
     <button class=go id=start-btn type=button>按 <kbd>空格</kbd> 开始</button>
-    <div class=note>支持断网运行；重复演示结果一致（演化走冷启动）</div>
+    <div class=note>这是离线模拟；每次从同一基线开始，不读取现场实时状态。</div>
   </div></div>
 </div>
 <script>
 const BEATS = [
-  {chip:'收到工单', title:'① 收到工单 · WO-20261029-007',
-   detail:'兴华路低洼段现场核实积水 <b>30 cm</b>，滨河路 18 cm；气象橙色预警 08:00 生效。系统先读台账，再定级。',
+  {chip:'收到工单', title:'① 识别风险 · 读取模拟记录',
+   detail:'先读预警和模拟观测，再区分直接风险与需要核实的数据。具体输入可到证据工作台查原始记录。',
    map:{seek:0}, wait:5200},
   {chip:'冲突曝光', title:'② 冲突曝光 · 三处',
    detail:'', wait:6000, fetch:'event', map:{seek:3}},
@@ -5630,8 +5701,8 @@ const BEATS = [
    detail:'', wait:6200, fetch:'evolve'},
   {chip:'重新推演', title:'④ 重新推演 · 同一份台账，换策略',
    detail:'', wait:6200, fetch:'evolution', map:{seek:4}},
-  {chip:'大屏退水', title:'⑤ 大屏推演 · 峰值 30 cm → 退水',
-   detail:'峰值时全幅封闭；疏通雨水口 + 泵站全开 + 移动泵到位后，积水退至阈值以下，按指引 12:30 前恢复通行。',
+  {chip:'大屏退水', title:'⑤ 态势回放 · 检查风险变化',
+   detail:'对照模拟水位和处置时间线，查看封控、疏通和调泵后的变化。是否恢复通行仍需按现场情况确认。',
    wait:13000, map:{seek:4, play:true}},
   {chip:'结束', title:'演示结束 · 每个数都能回查',
    detail:'边界在 <b>/limits</b>，逐字段口径在 <b>/data</b>，版本与回滚在 <b>/evolution</b>。按下 R 可重播。',

@@ -97,7 +97,7 @@
 - **进化机制**：偏差归因到最差维度 → 按该维度生成候选参数 → 训练集选优 → 评测校验（训练提升且留出集不退化）→ 采纳/拒绝 → 版本留痕与回滚。
 - **实测数字**：训练偏差 0.2264 → 0.0000，留出 0.2182 → 0.0000；3 轮（采纳 2 / 拒绝 1）；真实事件分配由 A-03 4 台 / B-01 2 台变为 A-03 5 台 / B-01 1 台，跨区时延 40 分钟。
 - **落地位置**：`src/decision_poc/allocation.py`、`policy_evolution.py`、MCP 工具 `allocation_plan`；设计与报告见
-  [P9 设计规格](superpowers/specs/2026-10-30-p9-decision-evolution-design.md) 与 [P9 报告](reports/p9-policy-evolution-report.md)。
+  [P9 设计规格](design-specs/specs/2026-10-30-p9-decision-evolution-design.md) 与 [P9 报告](reports/p9-policy-evolution-report.md)。
 - **表述红线**：不宣称真实市政数据回流、不宣称在线学习；进化能力由"归因 + 候选 + 校验 + 回滚"体现。
 
 ## 总体验收门槛

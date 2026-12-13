@@ -28,7 +28,7 @@
 - 错误码一律取 `governance.ErrorCode` 闭合枚举，不新增；`DG-*` 是**检查项编号**，
   与规则集里的 `RULE-*` 同类，不是错误码；
 - 只读不写：`samples/assets/urban/` 下的 CSV 一个字节都不改。改 CSV 会让 manifest
-  指纹与 `evidence_check` 的冻结口径一起漂，那属于另一批变更（见 AGENTS.md「对外数字」）。
+  指纹与 `evidence_check` 的冻结口径一起漂，那属于另一批变更（见 `docs/工程约定.md`「对外数字」）。
 - 缺字段就跳过，不拿默认值硬算——假阴性比假阳性更难发现。
 """
 

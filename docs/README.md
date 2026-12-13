@@ -16,7 +16,7 @@
 | 3 | [演示运行手册](demo-runbook.md)、[Nexent 侧装配手册](../deploy/nexent/README.md) | 现场怎么跑、平台怎么装 |
 | 4 | [对外数字自检报告](reports/evidence-check-report.md)、[P8 评测报告](reports/p8-evaluation-report.md) | 凭什么说它有效 |
 | 5 | 比赛交付材料见仓外归档，仓内索引见 `docs/reports/` | 交付材料怎么对应评分维度 |
-| 6 | `reports/` 里 P2–P13 各阶段报告、`superpowers/specs/` | 追溯某个设计为什么是这样 |
+| 6 | `reports/` 里 P2–P13 各阶段报告、`design-specs/specs/` | 追溯某个设计为什么是这样 |
 
 前四步走完就能答辩，5 和 6 是备查。
 
@@ -26,8 +26,8 @@
 - [技术基线与风险](technical-baseline.md)：固定通用场景、测量项和已知限制。
 - [P0 接口定稿与骨架基线](p0-interface-freeze.md)：八层落点、id/错误码/信封/字段映射，固定后变更需评审。
 - [四个创新点：机制、证据、对外说明口径](innovation-and-evidence.md)：语义层自动演化、因果推演与反事实、血缘影响分析、决策策略受控进化，以及不作为创新宣传的清单。
-- [通用演进设计](superpowers/specs/2026-10-26-generic-evolution-kernel-design.md)：目标、边界、架构和验收范围。
-- [实施计划](superpowers/plans/2026-10-26-generic-evolution-kernel.md)：按任务拆分的实现记录。
+- [通用演进设计](design-specs/specs/2026-10-26-generic-evolution-kernel-design.md)：目标、边界、架构和验收范围。
+- [实施计划](design-specs/plans/2026-10-26-generic-evolution-kernel.md)：按任务拆分的实现记录。
 - [城市可移植性审计](city-portability-audit.md)：哪些城市常量是写死的、换成别的城市需要改哪里。
 - [赛道 3 组件边界与推进路径 v0.1](赛道3-组件边界与推进路径-v0.1.md)：四个外部组件各扮演什么角色、能借到哪一步、哪一步不能碰，以及先做什么后做什么、哪里会翻车。
 
@@ -90,10 +90,10 @@
 
 按阶段编号的原始设计与回传报告，用于追溯某个决策当时是怎么定的。日常不需要读。
 
-- [P9 决策策略演进设计](superpowers/specs/2026-10-30-p9-decision-evolution-design.md)：为什么选资源分配、决策输入/策略/偏差口径、进化循环、分层记忆与人工反馈（第 11–14 节）、浏览器对比面板（第 15 节）。
-- [P11 消融与锚定设计](superpowers/specs/2026-11-02-p11-ablation-and-anchoring-design.md)：五档能力子集、指标分母与确定性统计口径，以及 `H(o),H(Z),H(a*),meta` 锚定包与链下原文复核边界。
-- [P12 多智能体协同 + 场景 v2 设计](superpowers/specs/2026-11-02-p12-multi-agent-collaboration-and-scenario-v2-design.md)：1 总控 + 5 专业 Agent 的分层架构、三个现实问题→三项能力的映射、地下通道倒灌入六步、泵站负荷缺口公式。
-- [P13 简化水动力演进设计](superpowers/specs/2026-11-05-p13-simplified-hydrodynamics-design.md)：马斯京根汇流 + 修正 Puls 调蓄的公式、稳定条件与"不是圣维南"的边界。
+- [P9 决策策略演进设计](design-specs/specs/2026-10-30-p9-decision-evolution-design.md)：为什么选资源分配、决策输入/策略/偏差口径、进化循环、分层记忆与人工反馈（第 11–14 节）、浏览器对比面板（第 15 节）。
+- [P11 消融与锚定设计](design-specs/specs/2026-11-02-p11-ablation-and-anchoring-design.md)：五档能力子集、指标分母与确定性统计口径，以及 `H(o),H(Z),H(a*),meta` 锚定包与链下原文复核边界。
+- [P12 多智能体协同 + 场景 v2 设计](design-specs/specs/2026-11-02-p12-multi-agent-collaboration-and-scenario-v2-design.md)：1 总控 + 5 专业 Agent 的分层架构、三个现实问题→三项能力的映射、地下通道倒灌入六步、泵站负荷缺口公式。
+- [P13 简化水动力演进设计](design-specs/specs/2026-11-05-p13-simplified-hydrodynamics-design.md)：马斯京根汇流 + 修正 Puls 调蓄的公式、稳定条件与"不是圣维南"的边界。
 
 **已停用模块的历史记录**——保留是为了追溯"为什么删"，不要按它继续开发：
 
@@ -108,7 +108,7 @@
 
 赛题原文与早期方案——属"给定"而非"产出"。改它们之前先确认你不是在改题目。
 
-- [赛题 3 任务单](ICT-赛题3-城市内涝事件推演-WorkBuddy任务单.md)：赛题下达时的原始任务书。里面写的是当时的验收口径，与当前数字不同属正常，不要拿它当依据。
+- [赛题 3 任务单](赛题3-城市内涝事件推演-任务单.md)：赛题下达时的原始任务书。里面写的是当时的验收口径，与当前数字不同属正常，不要拿它当依据。
 - [赛题 3 方案与实施计划](ICT-创新赛-赛题3-方案与实施计划.md)：立项时的阶段划分与交付设想；实际落地以 `reports/` 下的阶段报告为准。
 
 ## 文档维护规则
