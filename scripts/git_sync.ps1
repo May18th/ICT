@@ -3,7 +3,7 @@
 # 用法（本机只有 Windows PowerShell 5.1，没有 pwsh 7）：
 #   powershell -NoProfile -ExecutionPolicy Bypass -File scripts/git_sync.ps1
 #   powershell -NoProfile -ExecutionPolicy Bypass -File scripts/git_sync.ps1 -Message "feat(nexent): 上传技能"
-#   powershell -NoProfile -ExecutionPolicy Bypass -File scripts/git_sync.ps1 -PathList "AGENTS.md,scripts/git_sync.ps1"  # 并发时只提交自己的路径（逗号分隔，整体加引号）
+#   powershell -NoProfile -ExecutionPolicy Bypass -File scripts/git_sync.ps1 -PathList "docs/工程约定.md,scripts/git_sync.ps1"  # 并发时只提交自己的路径（逗号分隔，整体加引号）
 #   powershell -NoProfile -ExecutionPolicy Bypass -File scripts/git_sync.ps1 -DryRun
 #   powershell -NoProfile -ExecutionPolicy Bypass -File scripts/git_sync.ps1 -NoPush
 #
@@ -112,7 +112,7 @@ if ((Invoke-Git push $Remote $Branch) -ne 0) {
     exit 1
 }
 
-# AGENTS.md 要求：远程操作完成后记录分支和提交
+# docs/工程约定.md 要求：远程操作完成后记录分支和提交
 $head = (@(& git log -1 --format='%h %s') -join "").Trim()
 $remoteHead = ((@(& git rev-parse --short "$Remote/$Branch") -join "").Trim())
 Write-Host "[git-sync] 已推送：分支 $Branch 提交 $head；$Remote/$Branch=$remoteHead"

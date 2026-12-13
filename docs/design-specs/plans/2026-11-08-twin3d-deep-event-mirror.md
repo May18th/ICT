@@ -1,6 +1,5 @@
 # Twin3D 深度事件镜像实施计划
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.
 
 **Goal:** 为 `/twin3d` 增加六步时间轴、可点击对象详情、空间高亮和证据面板。
 

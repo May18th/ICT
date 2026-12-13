@@ -1,7 +1,7 @@
 # P9 决策进化流程设计：跨片区抽排资源分配策略
 
 - 日期：2026-10-30
-- 角色：Codex（方案规划与评审）
+- 角色：方案规划与评审
 - 上游依据：`docs/ICT-创新赛-赛题3-方案与实施计划.md`、`docs/innovation-and-evidence.md`、`docs/urban-scenario-ground-truth.md`、`docs/design-specs/specs/2026-10-29-urban-twin-trilogy-design.md`
 - 已确认前提：用户明确要求补齐"推演反馈 → 策略调整 → 下次更优"流程；反馈信号使用**合成数据 + 固定 ground truth**（受控评测环境，不宣称真实市政数据回流）。
 

@@ -37,7 +37,7 @@
 
 `test_rag.py` 的 6 条用例不是覆盖率填充，每条对应一个「跑起来不报错、但数字是错的」缺陷：
 
-1. 副本目录（`.worktrees`/`.superpowers`/`artifacts`/`deploy-webdemo`）不得进入语料；
+1. 副本目录（`.worktrees`/`artifacts`/`deploy-webdemo`）不得进入语料；
 2. `recall@10` 必须落在 `[0,1]`（曾算出 1.8）；
 3. 检索结果里同一个 `chunk_id` 只占一个结果位；
 4. `compare()` 的「不精排」行必须拿到 `IdentityReranker` 实例而非 `None`（机制断言）。

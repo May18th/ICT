@@ -1,6 +1,5 @@
 # Generic Evolution Kernel Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use `executing-plans` to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Extend the isolated PoC into a domain-neutral, testable decision kernel with simulated tools and approvals, feedback-driven candidate versions, evaluation-gated promotion, and rollback.
 

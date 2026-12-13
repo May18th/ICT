@@ -43,7 +43,6 @@ DEFAULT_EXCLUDES = (
     # chunk_id 由内容派生（`chk-{digest(asset_id, qualname, body)}`），副本与正本同 id，
     # 于是检索结果里重复占位、评测 recall 被重复计数放大（实测 264/1010 用例 recall>1）。
     ".worktrees",
-    ".superpowers",
     "artifacts",
     ".rag_index",
     "deploy-webdemo",

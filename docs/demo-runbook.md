@@ -318,7 +318,7 @@ uv run --locked python -m decision_poc.web_demo --port 8787
 
 #### 公网演示地址（已发布）
 
-`https://urban-twin-demo.app.workbuddy.host/?sharecode=K4MXY6WYTS`
+`https://<隧道域名>/?sharecode=<现场生成>`
 
 - 发布包 = `agent_poc/deploy-webdemo/`（`src/` + `samples/` + `main.py` + `requirements.txt` + `.env`），
   **改完源码要先同步 `src/`、`samples/` 到该目录再重新发布**；旧版本发布会复用同一沙箱，链接与 cookie 不变。

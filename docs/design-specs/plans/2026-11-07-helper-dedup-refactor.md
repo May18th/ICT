@@ -1,6 +1,5 @@
 # Helper Deduplication Refactor Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.
 
 **Goal:** Remove confirmed duplicate helper implementations while preserving all existing behavior and public import paths.
 

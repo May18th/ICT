@@ -1,7 +1,6 @@
 .venv/
 .worktrees/
 .git/
-.workbuddy/
 .codeartsdoer/
 .history/
 .snapshots/

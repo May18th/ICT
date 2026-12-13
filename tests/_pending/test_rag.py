@@ -6,7 +6,7 @@ The three defects this file pins down were all of the same shape: the code ran
 without error and produced plausible-looking numbers, so nothing drew attention
 to them until the evaluation was actually run end to end.
 
-1. Copy directories (``.worktrees``, ``.superpowers``, ``artifacts``,
+1. Copy directories (``.worktrees``, ``artifacts``,
    ``deploy-webdemo``) were walked as corpus, so one document was indexed three
    or four times. 58 759 chunks carried only 6 332 distinct ids.
 2. ``chunk_id`` comes from ``chunking._content_hash``, which hashes the body
@@ -65,7 +65,7 @@ def _corpus_root(tmp_path: Path) -> Path:
     _write(tmp_path / "docs" / "a.md", body)
     _write(tmp_path / "docs" / "b.md", body.replace("甲文件独有", "乙文件独有"))
     # 副本目录：这三份都不应该进语料
-    for copy_dir in (".worktrees", ".superpowers", "artifacts", "deploy-webdemo"):
+    for copy_dir in (".worktrees", "artifacts", "deploy-webdemo"):
         _write(tmp_path / copy_dir / "docs" / "a.md", body)
     return tmp_path
 
@@ -75,7 +75,7 @@ def test_copy_directories_are_not_indexed(tmp_path: Path) -> None:
 
     paths = {chunk.source_path for chunk in corpus.chunks}
     assert paths, "语料为空，测试前提不成立"
-    for excluded in (".worktrees", ".superpowers", "artifacts", "deploy-webdemo"):
+    for excluded in (".worktrees", "artifacts", "deploy-webdemo"):
         assert excluded in DEFAULT_EXCLUDES, f"{excluded} 必须留在默认排除表里"
         leaked = [path for path in paths if path.startswith(f"{excluded}/")]
         assert not leaked, f"{excluded} 下的副本被索引了：{leaked}"

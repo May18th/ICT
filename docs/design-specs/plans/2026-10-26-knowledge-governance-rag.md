@@ -1,6 +1,5 @@
 # Knowledge Governance and RAG Evidence Layer Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Add an offline, deterministic knowledge-governance and retrieval evidence loop to the generic decision PoC, including permission/freshness filtering, explicit conflict review, and retrieval evaluation.
 
