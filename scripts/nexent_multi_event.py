@@ -31,6 +31,8 @@ import time
 from pathlib import Path
 from typing import Any
 
+import httpx
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
@@ -48,20 +50,29 @@ DEFAULT_EVENTS: tuple[tuple[str, str], ...] = (
 OUT_DEFAULT = "samples/nexent/live/multi_event_regression.json"
 
 
-def platform_agent_version(agent_name: str) -> int | None:
-    """从本地北向快照读当前发布版本号，避免把版本号写成常量。"""
-    path = ROOT / "samples" / "nexent" / "live" / "agents.json"
-    if not path.is_file():
-        return None
+def platform_release(settings: NexentSettings) -> tuple[int | None, str | None]:
+    """只用实时发布指针标注回归版本，平台不可读时留空。"""
     try:
-        payload = json.loads(path.read_text(encoding="utf-8"))
-    except json.JSONDecodeError:
-        return None
-    for item in payload.get("data") or []:
-        if item.get("name") == agent_name:
-            version = item.get("current_version_no")
-            return int(version) if isinstance(version, int) else None
-    return None
+        response = httpx.get(
+            f"{settings.base_url}/nb/v1/agents",
+            headers={"Authorization": f"Bearer {settings.api_key}"},
+            timeout=10,
+        )
+        response.raise_for_status()
+        payload = response.json()
+    except (httpx.HTTPError, ValueError):
+        return None, None
+    items = payload.get("data") if isinstance(payload, dict) else None
+    if isinstance(items, list):
+        for item in items:
+            if isinstance(item, dict) and item.get("name") == settings.agent_name:
+                version = item.get("current_version_no")
+                model = item.get("model_name")
+                return (
+                    version if type(version) is int and version > 0 else None,
+                    model if isinstance(model, str) and model else None,
+                )
+    return None, None
 
 
 def _settings(base: str, key: str, agent: str) -> NexentSettings:
@@ -99,6 +110,10 @@ def run_one(event_id: str, as_of: str, settings: NexentSettings) -> dict[str, An
         record["answer_shape"] = {
             "six_hops": len(answer.six_hops),
             "conflicts": [str(item.get("conflict_id")) for item in answer.conflicts],
+            "conflict_details": [
+                {key: item.get(key) for key in ("conflict_id", "kind", "subject")}
+                for item in answer.conflicts
+            ],
             "resource_gap": answer.resource_gap,
             "action_count": len(answer.action_order),
             "evidence_refs": len(answer.evidence_refs),
@@ -131,6 +146,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     settings = _settings(args.base, args.key, args.agent)
+    before, model_before = platform_release(settings)
     events: list[dict[str, Any]] = []
     for event_id, as_of in selected:
         record = run_one(event_id, as_of, settings)
@@ -143,20 +159,23 @@ def main(argv: list[str] | None = None) -> int:
         )
 
     ok_count = sum(1 for item in events if item["passed"])
-    version = platform_agent_version(args.agent)
+    after, model_after = platform_release(settings)
+    version = before if before == after else None
     payload = {
         "schema_version": "nexent-multi-event-1",
         "captured_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
         "agent_name": args.agent,
         "agent_version": version,
-        "model": "DeepSeek-Chat",
+        "release_before": before,
+        "release_after": after,
+        "model": model_before if version and model_before == model_after else None,
         "method": (
             "北向 /nb/v1/chat/run 实测；每事件一次对话，与离线 DeductionEngine 逐项比对 8 项。"
             "解析成功但结论不一致不重试——那属于结论错误，重试等于把错答案刷成通过。"
         ),
         "note": (
-            f"本轮 {ok_count}/{len(events)} 通过；版本号取自 samples/nexent/live/agents.json 的 "
-            "current_version_no，不是代码常量。多事件证据只说明这几个工单在同一条链路上一致，"
+            f"本轮 {ok_count}/{len(events)} 通过；版本号取自实测前后 /nb/v1/agents 一致的 "
+            "current_version_no，无法确认时留空。多事件证据只说明这几个工单在同一条链路上一致，"
             "不外推为全量覆盖。"
         ),
         "summary": {"passed": ok_count, "total": len(events)},

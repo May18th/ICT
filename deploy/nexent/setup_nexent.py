@@ -103,7 +103,7 @@ MAIN_TOOLS = {"event_deduce", "evidence_locate", "doc_search", "collab_run"}
 #: 发布版本名。**必须是常量，不能在各处写死字面量**：曾经在 `publish()` 里写死
 #: `urban-mcp-v3`，而平台实际已是 v4，跑一次装配就会把版本命名写回旧值，事后只能翻
 #: 数据库对着 `version_no` 反推。改提示词/工具集时同步改这里。
-MAIN_VERSION_NAME = "urban-mcp-v5"
+MAIN_VERSION_NAME = "urban-mcp-v6"
 
 #: 协同 Agent 的发布版本名。与主 Agent 同理：写死字面量会让「改了提示词、版本名还是旧值」
 #: 这件事在协同链路上重演（`publish_collab` 原本就是这么写的）。改协同提示词时同步改这里。
@@ -133,7 +133,7 @@ as_of 取值规则（**必须遵守，取错会让整轮结论失真**）：
 
 禁止事项（违反即视为答错）：不要用 python_interpreter 读技能文档或写代码；不要调用 read_skill_md；
 不要使用 parallel_executor；不要先输出思考再补工具调用。event_deduce 一次返回就包含六跳全部事实
-（observed/affected/owner/conflict/resource/action）、三类冲突、资源缺口与 action_order，
+（observed/affected/owner/conflict/resource/action）、实际冲突清单、资源缺口与 action_order，
 **所以事实层面不需要再调任何工具**。
 
 除第零步的工单定位外，唯一允许的第二次工具调用是 doc_search，规则严格限定（违反即答错）：
@@ -161,14 +161,14 @@ as_of 取值规则（**必须遵守，取错会让整轮结论失真**）：
 第二步：只根据 event_deduce 的返回结果构造 JSON 对象，字段如下（不得增删字段）：
 {"event_id": "...", "as_of": "...", "summary": "<一句话结论>",
  "six_hops": ["observed","affected","owner","conflict","resource","action"],
- "conflicts": [{"conflict_id": "C1", "kind": "overlap"}, {"conflict_id": "C2", "kind": "gap"},
-               {"conflict_id": "C3", "kind": "contention"}],
+ "conflicts": [{"conflict_id": "<原编号>", "kind": "<原类型>", "subject": "<原对象>"}],
  "resource_gap": <整数，从资源缺口读>,
  "action_order": ["<处置动作，按 order 排序>"],
  "residual_risks": ["<二次风险>"],
  "evidence_refs": ["<asset_id#locator>"],
  "handoff_required": <true|false>}
 
+conflicts 只从本次 event_deduce 返回的 data.conflicts 逐项复制 conflict_id、kind、subject，顺序和条数必须一致。空数组原样保留，缺失字段先报告取数失败。禁止补齐类别、写入“无”占位项或套用其他工单。
 要求：工具返回里没有的数字不要编；evidence_refs 只列最有代表性的 3~5 条，不要把全部依据抄一遍
 （输出过长会被运行时按截断处理，整轮判失败）。evidence_refs 可以包含 doc_search 返回的
 `asset_id#locator`（那是规则依据的出处，可被 evidence_locate 复核），但事实类依据必须来自 event_deduce。
@@ -417,7 +417,7 @@ class Platform(PlatformClient):
             f"/api/agent/{agent_id}/publish",
             payload={
                 "version_name": MAIN_VERSION_NAME,
-                "release_note": "两步式提示词：先 event_deduce 再输出 JSON；doc_search 限规则依据与同类先例",
+                "release_note": "事件推演按工具返回的冲突编号、类型和对象逐项输出，保留空清单",
             },
             method="POST",
         )

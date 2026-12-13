@@ -49,7 +49,7 @@ uv run --locked python scripts/reproduce.py --list     # 只看会跑哪些步�
 ```powershell
 $env:PYTHONPATH = "src"
 uv run --locked python -m decision_poc.evidence_check
-# 期望末行：对外数字自检：108/108 项一致（期望的校验值 a63cbf4f9fc53c6e）
+# 期望末行：对外数字自检：108/108 项一致（期望的校验值 f11953d1e140a284）
 ```
 
 期望值固定在 `samples/eval/evidence_expectations.json`；改数字必须改期望文件并同步 README/报告/对外说明，
@@ -483,10 +483,12 @@ uv run --locked python -m decision_poc.scene_export --out samples/assets/urban/s
 
 ## 验证状态
 
-当前基线：`uv run --locked pytest -q` 共 **981 项收集 / 967 通过 / 14 项按设计跳过（0 失败）**。
-口径是**收集数**：跳过项全部是设计内——1 项需可选依赖 `openai`、1 项因仓库不分发 `.pptx`/`.docx`、
+[平台复测命令与结果判读](nexent-live-checks.md)涵盖四单推演、台账追问、场景资源和离线测试前置步骤。
+
+当前基线：`uv run --locked pytest -q` 共 **995 项收集 / 981 通过 / 14 项按设计跳过（0 失败）**。
+口径是**收集数**：跳过项全部是设计内——1 项需可选依赖 `openai`、1 项因未构建 `dist/map2d`、
 2 项因 Blender 工具链停用、10 项因 Unreal 工程不入库，详见 `AGENTS.md`「测试口径」一节。
-**不要说"981 项全部通过"**；
+**不要说"995 项全部通过"**；
 `python -m decision_poc.evidence_check` 108/108 项一致；
 城市内涝主链路 Nexent 平台历史校验 8/8，当前平台快照与历史时点见 `docs/reports/nexent-evidence-index.md`；
 同时要求锁文件、Python 编译和依赖一致性检查通过。

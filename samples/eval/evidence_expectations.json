@@ -121,7 +121,7 @@
     },
     "test_suite": {
       "docs_declared": [
-        981
+        995
       ]
     },
     "p11_ablation": {
@@ -197,9 +197,9 @@
     }
   },
   "test_baseline": {
-    "collected": 981,
-    "passed": 967,
+    "collected": 995,
+    "passed": 981,
     "command": "python -m pytest -q",
-    "verified_at": "2026-11-21"
+    "verified_at": "2026-12-13"
   }
 }

@@ -51,7 +51,7 @@ REQUIRED_ENV = ("NEXENT_API_KEY", "NEXENT_AGENT_NAME")
 URBAN_SCHEMA_HINT = (
     '{"event_id": "<工单号>", "as_of": "<ISO 时间>", "summary": "<一句话结论>", '
     '"six_hops": ["observed", "affected", "owner", "conflict", "resource", "action"], '
-    '"conflicts": [{"conflict_id": "C1", "kind": "overlap|gap|contention", "subject": "<对象>"}], '
+    '"conflicts": [{"conflict_id": "<原编号>", "kind": "<原类型>", "subject": "<对象>"}], '
     '"resource_gap": <整数，缺几台>, "action_order": ["<处置动作，按执行顺序>"], '
     '"residual_risks": ["<二次风险>"], '
     '"evidence_refs": ["<asset_id#locator>"], "handoff_required": <true|false>}'
@@ -113,7 +113,7 @@ class UrbanSmokeReport(BaseModel):
 def build_urban_query(payload: Mapping[str, Any]) -> str:
     """把内涝事件渲染成一条确定性查询；要求 Agent 调工具取证并按 JSON 作答。
 
-    工具清单必须与 Agent **实际挂载**的工具一致。`urban_deduction_agent` 只挂了
+    事件回归只使用推演和证据定位工具，避免扩大检索范围。这里明确指定
     `event_deduce` + `evidence_locate`（理由见 deploy/nexent/README.md §7）；早期查询里点名
     `twin_neighbors` / `conflict_check` / `allocation_plan` 会让模型去调不存在的工具，
     表现为 `TypeError`、`parallel_executor` 卡死、回答截断在 `<|tool_call_start|>`。
@@ -125,7 +125,8 @@ def build_urban_query(payload: Mapping[str, Any]) -> str:
         [
             f"城市内涝跨部门事件：{event_id}，时点 {as_of}，调用方身份 {','.join(labels)}。",
             "请使用已挂载的 MCP 工具完成六跳推演：",
-            "1) event_deduce 一次返回六跳全部事实、三类冲突、资源缺口与处置顺序；",
+            "1) event_deduce 一次返回六跳事实、实际冲突清单、资源缺口与处置顺序；",
+            "conflicts 只从本次 event_deduce 返回的 data.conflicts 逐项复制 conflict_id、kind、subject，顺序和条数必须一致。空数组原样保留，缺失字段先报告取数失败。禁止补齐类别、写入“无”占位项或套用其他工单。",
             "2) 需要核对依据时用 evidence_locate 取原文；不得凭记忆编造。",
             "除上述两个工具外不要再调用任何工具，也不要使用 python_interpreter 或 parallel_executor。",
             "证据不足或依据不可见时，按工具返回的错误码声明，不得删除依据后照给结论。",
@@ -212,7 +213,9 @@ def offline_baseline(event_id: str, as_of: str, *, labels: Sequence[str] = DEFAU
     return {
         "event_id": event_id,
         "conflict_ids": [item.conflict_id for item in result.conflicts],
-        "conflict_kinds": sorted({item.kind.value for item in result.conflicts}),
+        "conflict_details": [
+            (item.conflict_id, item.kind.value, item.subject) for item in result.conflicts
+        ],
         "resource_gap": sum(item.gap for item in result.resource_gaps),
         "stages": stages,
         "isolate_before_drain": bool(isolate is not None and drain is not None and isolate < drain),
@@ -228,7 +231,11 @@ def offline_baseline(event_id: str, as_of: str, *, labels: Sequence[str] = DEFAU
 
 def compare_with_offline(answer: UrbanAgentAnswer, baseline: Mapping[str, Any]) -> list[UrbanCheckItem]:
     actual_ids = [str(item.get("conflict_id", "")) for item in answer.conflicts]
-    actual_kinds = sorted({str(item.get("kind", "")) for item in answer.conflicts if item.get("kind")})
+    # 类型集合无法发现对象、类型错配，因此按工具原顺序比对每条冲突。
+    actual_details = [
+        (item.get("conflict_id"), item.get("kind"), item.get("subject"))
+        for item in answer.conflicts
+    ]
     isolate = next((i for i, text in enumerate(answer.action_order) if "隔离风险源" in text), None)
     drain = next((i for i, text in enumerate(answer.action_order) if "抽排" in text), None)
     checks = [
@@ -246,9 +253,9 @@ def compare_with_offline(answer: UrbanAgentAnswer, baseline: Mapping[str, Any]) 
         ),
         UrbanCheckItem(
             name="冲突类型",
-            expected=baseline["conflict_kinds"],
-            actual=actual_kinds,
-            passed=actual_kinds == baseline["conflict_kinds"],
+            expected=baseline["conflict_details"],
+            actual=actual_details,
+            passed=actual_details == baseline["conflict_details"],
         ),
         UrbanCheckItem(
             name="资源缺口",

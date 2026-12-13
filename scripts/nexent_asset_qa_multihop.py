@@ -25,6 +25,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 import time
 from pathlib import Path
@@ -39,7 +40,8 @@ TURNS = [
         "name": "定位设施",
         "question": "UP-XH-101 下穿隧道现在是什么状态？封控阈值是多少？",
         # 首问必须有明确主体与阈值，否则后面的"它"没有指代对象
-        "must_contain": ["0.25"],
+        "must_contain": ["UP-XH-101", "0.25"],
+        "source": ("underpasses.csv", "UP-XH-101"),
         "why": "首问必须给出对象与封控阈值 0.25m",
     },
     {
@@ -47,6 +49,7 @@ TURNS = [
         "question": "它的挡水槛有多高？",
         # 主体继承是这一问的判据；答出 0.15 说明查的是同一条隧道
         "must_contain": ["UP-XH-101", "0.15"],
+        "source": ("underpasses.csv", "UP-XH-101"),
         "why": "第二问故意省掉主体，必须继承 UP-XH-101 并答出挡水槛 0.15m",
     },
     {
@@ -54,11 +57,25 @@ TURNS = [
         "question": "那谁负责清掏这条隧道的雨水口？",
         # 答案在 department_duties.csv：ORG-DRAIN 区排水公司
         "must_contain_any": [["ORG-DRAIN", "区排水公司"]],
+        "source": ("department_duties.csv", "ORG-DRAIN"),
         "why": "第三问换到职责维度，必须命中 ORG-DRAIN / 区排水公司",
     },
 ]
 
-SOURCE_MARKERS = ("出处：", "出处:")
+SOURCE_PATTERN = re.compile(r"出处[：:]\s*[^）)\n]{0,100}\.(?:csv|md)\s*[·#，,：: ]+\s*[\w\u4e00-\u9fff]")
+RAW_OUTPUT = re.compile(r"</?code\b|final_answer\s*\(|knowledge_base_search\s*\(|^\s*[\x60]{3}|^\s*[\[{]", re.I)
+
+
+def check_presentation(answer: str) -> tuple[bool, bool]:
+    """有文件名和定位信息，且不暴露运行代码或检索对象。"""
+    return bool(SOURCE_PATTERN.search(answer)), not RAW_OUTPUT.search(answer)
+
+
+def cites_expected_row(answer: str, source: tuple[str, str]) -> bool:
+    """本组三问各有固定依据。文件名和主键必须在同一处引用中出现。"""
+    name, key = map(re.escape, source)
+    pattern = rf"(?:出处[：:]|[；;])\s*{name}\s*[·#，,：: ]+\s*{key}(?![\w-])"
+    return bool(re.search(pattern, answer))
 
 
 def _settings(base: str, key: str, agent: str) -> NexentSettings:
@@ -79,21 +96,27 @@ def run_turns(*, base: str, key: str, agent: str) -> dict:
         }
         if conversation_id is not None:
             payload["conversation_id"] = conversation_id
-        # 平台偶发把回答截在半句（生成被截断，不是结论错）。判据是"短到不可能含出处"，
-        # 命中就同会话重问一次——这是协议层重试，不是把错误结论刷成通过。
-        attempts = 0
+        # 只有交付格式失败才允许重问一次。保留每次响应，防止将重试误报成首答。
+        history = []
         for attempts in range(1, 3):
             result = transport(payload)
             conversation_id = result.get("conversation_id") or conversation_id
             answer = str(result.get("answer") or "")
-            if len(answer.strip()) >= 80 and any(m in answer for m in SOURCE_MARKERS):
+            has_source, clean_output = check_presentation(answer)
+            history.append({
+                "conversation_id": result.get("conversation_id"), "answer": answer.strip(),
+                "has_source": has_source, "clean_output": clean_output,
+            })
+            if has_source and clean_output:
                 break
+            if conversation_id is not None:
+                payload["conversation_id"] = conversation_id
             payload["request_id"] = f"{payload['request_id']}-retry{attempts}"
         missing = [token for token in turn.get("must_contain", []) if token not in answer]
         for group in turn.get("must_contain_any", []):
             if not any(token in answer for token in group):
                 missing.append(" | ".join(group))
-        has_source = any(marker in answer for marker in SOURCE_MARKERS)
+        source_matches = cites_expected_row(answer, turn["source"])
         records.append(
             {
                 "turn": index,
@@ -104,12 +127,16 @@ def run_turns(*, base: str, key: str, agent: str) -> dict:
                 "missing": missing,
                 "has_source": has_source,
                 "attempts": attempts,
-                "passed": not missing and has_source,
+                "history": history,
+                "clean_output": clean_output,
+                "expected_source": turn["source"],
+                "source_matches": source_matches,
+                "passed": not missing and has_source and source_matches and clean_output,
                 "conversation_id": result.get("conversation_id"),
             }
         )
 
-    same_conversation = len({item["conversation_id"] for item in records}) == 1 and bool(
+    same_conversation = len({h["conversation_id"] for item in records for h in item["history"]}) == 1 and bool(
         records[0]["conversation_id"]
     )
     return {
@@ -117,6 +144,7 @@ def run_turns(*, base: str, key: str, agent: str) -> dict:
         "conversation_id": conversation_id,
         "turns": records,
         "same_conversation": same_conversation,
+        "first_try_passed": sum(t["attempts"] == 1 and t["passed"] for t in records),
         "passed": same_conversation and all(item["passed"] for item in records),
         "note": (
             "三问同一会话：第二问刻意省略主体、第三问换维度，判据是字符串而不是模型当裁判。"
@@ -151,7 +179,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"       {item['answer'][:150].replace(chr(10), ' ')}")
     print(f"同一会话：{record['same_conversation']}  conversation_id={record['conversation_id']}")
     print(f"总判定：{'通过' if record['passed'] else '未通过'}")
-    print(f"已写出 {target.relative_to(ROOT).as_posix()}")
+    print(f"已写出 {target.as_posix()}")
     return 0 if record["passed"] else 1
 
 

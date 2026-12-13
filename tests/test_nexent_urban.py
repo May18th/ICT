@@ -279,3 +279,25 @@ def test_baseline_key_actions_are_event_specific() -> None:
     # 每个期望族都要有对应关键词，否则比对侧无从判断
     for family in leak["key_actions"]:
         assert leak["key_action_keywords"][family]
+
+
+@pytest.mark.parametrize("field", ["kind", "subject"])
+def test_swapped_conflict_fields_must_fail(field: str) -> None:
+    answer = UrbanAgentAnswer.model_validate(_answer())
+    first, second = answer.conflicts[:2]
+    first[field], second[field] = second[field], first[field]
+    checks = compare_with_offline(answer, offline_baseline(DEFAULT_EVENT_ID, DEFAULT_AS_OF))
+    assert "冲突类型" in [item.name for item in checks if not item.passed]
+
+
+def test_no_placeholder_for_absent_conflicts() -> None:
+    baseline = offline_baseline("WO-20261030-021", "2026-10-30T10:35:00+08:00")
+    assert baseline["conflict_ids"] == ["C1", "C2"]
+    answer = UrbanAgentAnswer.model_validate(_answer())
+    answer.conflicts[1]["subject"] = "R-202"
+    answer.conflicts[2]["subject"] = "无"
+    checks = compare_with_offline(answer, baseline)
+    assert {"冲突编号", "冲突类型"} <= {c.name for c in checks if not c.passed}
+    baseline.update(conflict_ids=[], conflict_details=[])
+    answer.conflicts.clear()
+    assert all(c.passed for c in compare_with_offline(answer, baseline) if c.name.startswith("冲突"))

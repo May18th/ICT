@@ -1,6 +1,6 @@
 {
   "schema_version": "evidence-check-1",
-  "expectations_digest": "a63cbf4f9fc53c6edbf3d32af3d4c816b6993e3845ff16a3330897c910e71324",
+  "expectations_digest": "f11953d1e140a284d6b6fbf6b02974d8dd84ef6027199b9f28d725113bad266c",
   "total": 108,
   "passed_count": 108,
   "failed_count": 0,
@@ -508,10 +508,10 @@
     {
       "path": "test_suite.docs_declared",
       "expected": [
-        981
+        995
       ],
       "actual": [
-        981
+        995
       ],
       "passed": true,
       "note": ""

@@ -43,6 +43,8 @@ services:
     # 目标路径对齐 src/decision_poc/visualize.py 的 DEFAULT_VISUAL_ROOT（容器内 /app/artifacts/visual）
     volumes:
       - ../artifacts/visual:/app/artifacts/visual
+      # asset_lookup 同时检查清单与模型文件，按原相对路径只读提供四种场景。
+      - ../visualization/blender/scenes:/app/visualization/blender/scenes:ro
     healthcheck:
       # 判据是"15 个工具都在"，而不是"进程没死"：容器活着但工具没注册
       # 时平台侧只会表现为"智能体变笨"，不会报错
